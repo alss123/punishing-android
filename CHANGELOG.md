@@ -1,11 +1,5 @@
 # Changelog
 
-## 1.18.0
-- 新增对话头像：左侧面板「对话头像 → 选择头像图片 / 清除头像」，图片自动缩到 ≤512px 存为 `scene.avatarImage`
-- 预览区 `#dialog-avatar` 显示在 `.dialog-area` 左侧（绝对定位，宽度 150px/高 210px，object-fit contain 靠左下）；有头像时 dialog-area 加 `.has-avatar` 把角色名与对话文本右移让位；角色立绘层不动
-- 头像随场景快照、草稿、工程 JSON 保存；导出（html2canvas）自动包含
-- 新增 `avatar-ui.js`
-
 ## 1.17.0
 - 修复合并 GIF 不是动图：合并导出复用单画面 GIF 的字帧/滑入帧生成（`exportGIFToBlob(sceneIndex, fastMode, sharedGif)`），逐画面追加到同一个 GIF 后统一编码
 - 新增合并导出 MP4（`exportMergedMp4FromScenes` 复用）与 GIF（`exportMergedGifFromScenes`）；入口在「导出预览」弹窗底部「合并为 GIF / 合并为 MP4」

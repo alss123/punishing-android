@@ -13,7 +13,6 @@
   - 内置背景库 1681 张（剧情背景），搜索 / 点选即应用为当前场景背景
 - **ZIP 资源包导入**：选一个 zip 自动识别「立绘 / 背景」（按目录/文件名关键字，无关键字时按透明通道与宽高比猜），弹窗里可逐项改分类
 - **指挥官对话**：输入框改为白底黑字直角样式；文本颜色在左侧「指挥官设置」可直接改
-- **对话头像**：左侧面板「对话头像」可选一张图片，显示在对话框左侧（角色立绘位置不变）；随场景/草稿保存，可清除
 - **文本样式**：对话文本、指挥官文本支持 斜体 / 加粗 / 下划线 / 删除线
 - **自定义取色器**：Android WebView 不支持 `<input type=color>`，统一拦截并弹出取色面板（40 色块 + RGB 滑条 + hex 输入）
 - **导出**
@@ -51,7 +50,6 @@ assets/www/                  站点文件（上游站点 + 本项目改动）
   color-picker.js            自定义取色器
   export-decoration-fix.js   修复 html2canvas 不画下划线/删除线
   merge-export.js            导出预览弹窗的「合并为 GIF/MP4」按钮
-  avatar-ui.js               对话头像选择/清除（scene.avatarImage）
   huaxu/                     内置素材（story / big / bg + manifest.json）
 upstream/
   punishing/                 上游站点原始快照（chenkei123/punishing @ 568acec）

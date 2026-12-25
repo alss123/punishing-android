@@ -3435,26 +3435,7 @@ function updateDialogDisplay() {
         updateFormattedOverlay();
     }
     dialogInputPrevForRuns = elements.dialogInput.value;
-    updateDialogAvatar(currentScene);
 }
-
-// 对话头像：显示/隐藏对话框左侧头像（scene.avatarImage）
-function updateDialogAvatar(scene) {
-    const img = document.getElementById('dialog-avatar');
-    const area = document.querySelector('.dialog-area');
-    if (!img || !area) return;
-    const url = scene && scene.avatarImage;
-    if (url) {
-        if (img.getAttribute('src') !== url) img.src = url;
-        img.style.display = 'block';
-        area.classList.add('has-avatar');
-    } else {
-        img.style.display = 'none';
-        img.removeAttribute('src');
-        area.classList.remove('has-avatar');
-    }
-}
-window.updateDialogAvatar = updateDialogAvatar;
 
 // 添加对话
 function addDialog() {
