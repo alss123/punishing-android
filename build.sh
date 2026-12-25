@@ -14,7 +14,7 @@ D8_JAR="${D8_JAR:-/tmp/android/bt/android-15/lib/d8.jar}"
 KEYSTORE="${KEYSTORE:-keystore.jks}"
 KEYSTORE_PASS="${KEYSTORE_PASS:-chenkei123}"
 KEY_ALIAS="${KEY_ALIAS:-punishing}"
-OUT_NAME="${OUT_NAME:-战双二创-v1.17.0.apk}"
+OUT_NAME="${OUT_NAME:-战双二创-v1.18.0.apk}"
 OUT_DIR="${OUT_DIR:-/sdcard/Download/DSH-Go}"
 
 rm -rf gen obj dex
@@ -38,7 +38,7 @@ print('sizes', len(out))
 PY
 
 aapt package -f -M AndroidManifest.xml -S res -A assets -I "$AJ23" -F app-unsigned.apk -0 webp -0 mp4 \
-  --min-sdk-version 26 --target-sdk-version 34 --version-code 18 --version-name 1.17.0
+  --min-sdk-version 26 --target-sdk-version 34 --version-code 19 --version-name 1.18.0
 (cd dex && zip -q -j ../app-unsigned.apk classes.dex)
 zipalign -f 4 app-unsigned.apk app-aligned.apk
 if [ ! -f "$KEYSTORE" ]; then

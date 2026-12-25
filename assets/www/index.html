@@ -7,6 +7,7 @@
     <script src="builtin-gallery.js" defer></script>
     <script src="export-decoration-fix.js" defer></script>
     <script src="merge-export.js" defer></script>
+    <script src="avatar-ui.js" defer></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=1280, user-scalable=yes">
     <title>战双帕弥什剧情二创网站</title>
@@ -128,6 +129,22 @@
                             <span class="file-name">未选择文件</span>
                             <input type="file" id="upload-character-left" accept="image/*" hidden>
                         </div>
+                    </div>
+                </div>
+
+                <!-- 对话头像 -->
+                <div class="section" id="apk-avatar-section">
+                    <h3 class="section-title">对话头像</h3>
+                    <div class="subsection">
+                        <div class="file-input-wrapper">
+                            <button class="file-btn" id="apk-avatar-btn" type="button">选择头像图片</button>
+                            <span class="file-name" id="apk-avatar-name">未选择</span>
+                            <input type="file" id="apk-avatar-input" accept="image/*" hidden>
+                        </div>
+                    </div>
+                    <div class="subsection">
+                        <button type="button" id="apk-avatar-clear" class="format-btn" style="padding:4px 10px;">清除头像</button>
+                        <span style="font-size:11px;opacity:.7;margin-left:6px;">显示在对话框左侧，立绘位置不变</span>
                     </div>
                 </div>
 
@@ -284,6 +301,7 @@
 
                     <!-- 对话区域 (z-index: 50) - 位于背景图内部底部 -->
                     <div class="dialog-area">
+                        <img id="dialog-avatar" class="dialog-avatar" alt="对话头像" style="display: none;">
                         <div id="character-name-wrapper" class="character-name-wrapper">
                             <textarea 
                                 id="character-name" 

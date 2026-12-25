@@ -1029,6 +1029,24 @@ body:not(.ming-active) #preview-container.preview-mode-old #image-association-ol
     z-index: 50;
 }
 
+/* 对话头像（可选项，位于对话框左侧，不影响角色立绘位置） */
+.dialog-avatar {
+    position: absolute;
+    left: -58px;
+    bottom: -10px;
+    width: 150px;
+    height: 210px;
+    object-fit: contain;
+    object-position: left bottom;
+    pointer-events: none;
+    z-index: 5;
+    display: none;
+}
+
+.dialog-area.has-avatar {
+    padding-left: 108px;
+}
+
 .character-name-wrapper {
     margin-top: 10px;
 }

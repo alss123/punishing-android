@@ -395,7 +395,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String pageInfo() {
-            return "1.17.0|" + PAGE_WIDTH + "|android";
+            return "1.18.0|" + PAGE_WIDTH + "|android";
         }
     }
 
