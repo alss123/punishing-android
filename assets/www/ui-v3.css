@@ -1,0 +1,191 @@
+/* UI v3：只重排操作界面 —— 深色卡片 + 标签页分组，功能全部保留 */
+body.ui-v3 {
+    background: #0b0e15;
+}
+body.ui-v3 .full-page-scroll {
+    overflow: hidden;
+    scroll-snap-type: none;
+}
+body.ui-v3 .scroll-page {
+    overflow: hidden;
+}
+
+/* 面板 */
+body.ui-v3 .side-panel {
+    width: 248px;
+    min-width: 248px;
+    background: #11141d;
+    border-right: 1px solid #1f2433;
+}
+body.ui-v3 #right-panel {
+    width: 300px;
+    min-width: 300px;
+    border-right: none;
+    border-left: 1px solid #1f2433;
+}
+body.ui-v3 .side-panel.folded {
+    width: 0;
+    min-width: 0;
+}
+body.ui-v3 .panel-content {
+    padding: 10px 10px 16px;
+}
+
+/* 预览区 */
+body.ui-v3 .preview-area {
+    padding: 10px;
+    background: radial-gradient(1100px 560px at 50% 18%, #1a2030 0%, #0b0e15 72%);
+}
+
+/* 标签页 */
+.v3-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 3px;
+    margin-bottom: 8px;
+    border-radius: 11px;
+    background: #0c0f17;
+    border: 1px solid #1e2434;
+}
+.v3-tab {
+    flex: 1;
+    border: none;
+    padding: 6px 4px;
+    border-radius: 8px;
+    background: transparent;
+    color: #8d97ad;
+    font-size: 12.5px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.v3-tab.active {
+    background: linear-gradient(135deg, #ff4766, #c92a4e);
+    color: #fff;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(255, 71, 102, .32);
+}
+.v3-pane {
+    display: none;
+}
+.v3-pane.active {
+    display: block;
+}
+
+/* 卡片 */
+body.ui-v3 .section {
+    margin-bottom: 6px;
+    padding: 8px 9px 6px;
+    background: #171b27;
+    border: 1px solid #232a3c;
+    border-radius: 12px;
+}
+body.ui-v3 .section-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 6px;
+    padding: 0;
+    border: none;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .3px;
+    color: #aeb8cf;
+}
+body.ui-v3 .section-title::before {
+    content: '';
+    display: inline-block;
+    width: 3px;
+    height: 12px;
+    border-radius: 2px;
+    background: linear-gradient(#ff4766, #c92a4e);
+}
+body.ui-v3 .subsection {
+    margin-bottom: 6px;
+}
+body.ui-v3 .subsection-label {
+    margin-bottom: 4px;
+    font-size: 11.5px;
+    color: #8f99ae;
+}
+
+/* 按钮 */
+body.ui-v3 .btn {
+    padding: 7px 8px;
+    border-radius: 8px;
+    border: 1px solid #2a3245;
+    background: #1e2534;
+    color: #dfe5f2;
+    font-size: 12.5px;
+}
+body.ui-v3 .btn:hover {
+    filter: brightness(1.16);
+}
+body.ui-v3 .btn:active {
+    transform: translateY(1px);
+}
+body.ui-v3 .btn-success {
+    background: linear-gradient(135deg, #2fbf7a, #1f9b5f);
+    border: none;
+}
+body.ui-v3 .btn-warning {
+    background: linear-gradient(135deg, #f7a13a, #e07b1a);
+    border: none;
+    color: #fff;
+}
+body.ui-v3 .btn-orange {
+    background: linear-gradient(135deg, #ff7a45, #e6521f);
+    border: none;
+    color: #fff;
+}
+body.ui-v3 .btn-info {
+    background: linear-gradient(135deg, #3b9eff, #2a7be0);
+    border: none;
+    color: #fff;
+}
+body.ui-v3 .btn-primary {
+    background: linear-gradient(135deg, #8a6bff, #6847e8);
+    border: none;
+    color: #fff;
+}
+body.ui-v3 .btn-gray {
+    background: #222939;
+    color: #b9c2d6;
+}
+
+/* 网格、开关、滑块 */
+body.ui-v3 .image-grid {
+    gap: 5px;
+}
+body.ui-v3 .image-grid-item {
+    border-radius: 8px;
+}
+body.ui-v3 .format-btn {
+    border-radius: 6px;
+}
+body.ui-v3 .toggle-row {
+    margin-bottom: 2px;
+}
+body.ui-v3 input[type="range"] {
+    accent-color: #ff4766;
+}
+body.ui-v3 .slider {
+    height: 4px;
+}
+
+/* 场景快捷按钮（右栏顶部，3 列） */
+.v3-quick {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 5px;
+    margin-bottom: 8px;
+}
+.v3-quick .btn {
+    width: 100%;
+    padding: 7px 2px;
+    font-size: 12px;
+}
+
+/* 右栏动画块 */
+body.ui-v3 #right-panel .section:first-child {
+    margin-bottom: 8px;
+}
