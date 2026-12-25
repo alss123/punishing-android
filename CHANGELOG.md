@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0
+- 选中文字单独染色：styleSpans 支持 color 覆盖（与加粗/斜体/下划线/删除线一起），对话框与指挥官各有一个「选中文字颜色」色块，选中的文字点色块即可单独改色；「清除」同时清掉颜色与字形样式
+- 版本号改为 2.0（versionCode 22）
+
 ## 1.20.0
 - 选中文字单独加粗/斜体/下划线/删除线（对话框）：新增 `styleSpans` 区间覆盖（与颜色/字号 formatRuns 独立），文本框选中文字后点「选中文字样式」B/I/U/S/清除
 - 指挥官对话框独立的选中文字样式：`scene.commanderStyleSpans` + `#commander-formatted-overlay` 覆盖层（含全局样式与逐字覆盖），B/I/U/S/清除按钮在左侧「指挥官设置」

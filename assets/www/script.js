@@ -69,13 +69,14 @@ function colorsEqual(a, b) {
 const TEXT_STYLE_FLAGS = ['italic', 'bold', 'underline', 'strike'];
 
 function styleMapsFromSpans(textLen, spans) {
-    const maps = { italic: new Array(textLen), bold: new Array(textLen), underline: new Array(textLen), strike: new Array(textLen) };
+    const maps = { color: new Array(textLen), italic: new Array(textLen), bold: new Array(textLen), underline: new Array(textLen), strike: new Array(textLen) };
     (spans || []).forEach(function (sp) {
         if (!sp || typeof sp.start !== 'number' || typeof sp.end !== 'number') return;
         const s = Math.max(0, Math.min(textLen, sp.start));
         const e = Math.max(0, Math.min(textLen, sp.end));
         if (e <= s) return;
         for (let i = s; i < e; i++) {
+            if (typeof sp.color === 'string' && sp.color) maps.color[i] = sp.color;
             TEXT_STYLE_FLAGS.forEach(function (f) {
                 if (typeof sp[f] === 'boolean') maps[f][i] = sp[f];
             });
@@ -89,6 +90,7 @@ function styleSpansFromMaps(textLen, maps) {
     const sigAt = function (i) {
         const o = {};
         let any = false;
+        if (maps.color && maps.color[i] !== undefined) { o.color = maps.color[i]; any = true; }
         TEXT_STYLE_FLAGS.forEach(function (f) {
             if (maps[f][i] !== undefined) { o[f] = maps[f][i]; any = true; }
         });
@@ -96,6 +98,7 @@ function styleSpansFromMaps(textLen, maps) {
     };
     const same = function (a, b) {
         if (!a || !b) return a === b;
+        if ((a.color || null) !== (b.color || null)) return false;
         for (let k = 0; k < TEXT_STYLE_FLAGS.length; k++) {
             const f = TEXT_STYLE_FLAGS[k];
             if (a[f] !== b[f]) return false;
@@ -131,7 +134,21 @@ function toggleStyleOnRange(textLen, spans, start, end, flag, globalValue) {
 
 function clearStylesOnRange(textLen, spans, start, end) {
     const maps = styleMapsFromSpans(textLen, spans);
-    for (let i = start; i < end; i++) TEXT_STYLE_FLAGS.forEach(function (f) { maps[f][i] = undefined; });
+    for (let i = start; i < end; i++) {
+        if (maps.color) maps.color[i] = undefined;
+        TEXT_STYLE_FLAGS.forEach(function (f) { maps[f][i] = undefined; });
+    }
+    return styleSpansFromMaps(textLen, maps);
+}
+
+function setColorOnRange(textLen, spans, start, end, color) {
+    const maps = styleMapsFromSpans(textLen, spans);
+    if (!color) {
+        for (let i = start; i < end; i++) maps.color[i] = undefined;
+    } else {
+        const c = normalizeHexColor(color);
+        for (let i = start; i < end; i++) maps.color[i] = c;
+    }
     return styleSpansFromMaps(textLen, maps);
 }
 
@@ -178,8 +195,11 @@ function buildStyledSpanHTML(text, opts) {
         }
         colors[pos] = curColor; sizes[pos] = curSize;
     }
+    const finalColorAt = function (pos) {
+        return (maps.color && maps.color[pos] !== undefined) ? maps.color[pos] : colors[pos];
+    };
     const sigAt = function (pos) {
-        return [colors[pos], sizes[pos],
+        return [finalColorAt(pos), sizes[pos],
             maps.italic[pos] !== undefined ? maps.italic[pos] : gi,
             maps.bold[pos] !== undefined ? maps.bold[pos] : gb,
             maps.underline[pos] !== undefined ? maps.underline[pos] : gu,
@@ -1928,6 +1948,26 @@ const oldColor = state.textFormatting.dialog.color;
     });
     const selDlgClear = document.getElementById('sel-dlg-clear');
     if (selDlgClear) selDlgClear.addEventListener('click', function () { applyDialogSelectionStyle(null, true); });
+    function applyDialogSelectionColor(color) {
+        const ta = elements.dialogInput;
+        if (!ta) return;
+        const s = ta.selectionStart, e = ta.selectionEnd;
+        if (typeof s !== 'number' || typeof e !== 'number' || s === e) {
+            showToast('请先在对话框中选中要染色的文字', 'warn');
+            return;
+        }
+        const text = ta.value || '';
+        const from = Math.max(0, Math.min(s, e));
+        const to = Math.min(text.length, Math.max(s, e));
+        if (to <= from) { showToast('请先在对话框中选中要染色的文字', 'warn'); return; }
+        const next = setColorOnRange(text.length, getStyleSpansForOverlay(), from, to, color);
+        syncStyleSpansToStorage(next);
+        updateFormattedOverlay();
+        if (currentLoadedSnapshotIndex !== null) markLoadedSnapshotModified();
+        if (typeof markDirty === 'function') markDirty();
+    }
+    const selDlgColor = document.getElementById('sel-dlg-color');
+    if (selDlgColor) selDlgColor.addEventListener('input', function (e) { applyDialogSelectionColor(e.target.value); });
 
     // ===== 选中文字样式：指挥官文本 =====
     function applyCommanderSelectionStyle(flag, clear) {
@@ -1958,6 +1998,27 @@ const oldColor = state.textFormatting.dialog.color;
     });
     const selCmdClear = document.getElementById('sel-cmd-clear');
     if (selCmdClear) selCmdClear.addEventListener('click', function () { applyCommanderSelectionStyle(null, true); });
+    function applyCommanderSelectionColor(color) {
+        const ta = elements.commanderText;
+        if (!ta) return;
+        const s = ta.selectionStart, e = ta.selectionEnd;
+        if (typeof s !== 'number' || typeof e !== 'number' || s === e) {
+            showToast('请先在指挥官对话框中选中要染色的文字', 'warn');
+            return;
+        }
+        if (state.scenes.length === 0) { showToast('还没有场景', 'warn'); return; }
+        const text = ta.value || '';
+        const from = Math.max(0, Math.min(s, e));
+        const to = Math.min(text.length, Math.max(s, e));
+        if (to <= from) { showToast('请先在指挥官对话框中选中要染色的文字', 'warn'); return; }
+        const next = setColorOnRange(text.length, getCommanderStyleSpans(), from, to, color);
+        setCommanderStyleSpans(next);
+        updateCommanderFormattedOverlay();
+        if (currentLoadedSnapshotIndex !== null) markLoadedSnapshotModified();
+        if (typeof markDirty === 'function') markDirty();
+    }
+    const selCmdColor = document.getElementById('sel-cmd-color');
+    if (selCmdColor) selCmdColor.addEventListener('input', function (e) { applyCommanderSelectionColor(e.target.value); });
 
     function bindCommanderStyleFlag(ids, key) {
         ids.forEach(function (id) {
