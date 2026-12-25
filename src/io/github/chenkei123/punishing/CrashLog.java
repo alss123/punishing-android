@@ -80,6 +80,6 @@ class CrashLog {
 
     /** 版本信息（与 build.sh 中保持一致） */
     static final class BuildConfigInfo {
-        static final String versionName = "2.1";
+        static final String versionName = "2.0";
     }
 }
