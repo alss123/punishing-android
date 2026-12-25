@@ -1,0 +1,635 @@
+--- upstream/punishing/index.html	2026-12-23 16:56:53.000000000 +0800
++++ assets/www/index.html	2026-12-25 15:08:28.361059135 +0800
+@@ -1,8 +1,14 @@
+ <!DOCTYPE html>
+ <html lang="zh-CN">
+ <head>
++    <script src="native-bridge.js"></script>
++    <script src="color-picker.js"></script>
++    <script src="resource-pack.js" defer></script>
++    <script src="builtin-gallery.js" defer></script>
++    <script src="export-decoration-fix.js" defer></script>
++    <script src="merge-export.js" defer></script>
+     <meta charset="UTF-8">
+-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
++    <meta name="viewport" content="width=1280, user-scalable=yes">
+     <title>战双帕弥什剧情二创网站</title>
+     <link rel="stylesheet" href="styles.css">
+     <!-- 鸣潮模式独立样式（核心共享 + 模式独立 + 轻量通信） -->
+@@ -161,6 +167,46 @@
+                 <div class="section" id="commander-section-left">
+                     <h3 class="section-title">指挥官设置</h3>
+                     <button id="commander-dialog-btn-left" class="btn btn-primary">指挥官对话</button>
++                    <div class="subsection" style="margin-top:10px;">
++                        <label class="subsection-label">指挥官文本颜色: <span id="commander-color-value-left">#000000</span></label>
++                        <input type="color" id="commander-color-input-left" value="#000000" class="color-input-compact">
++                    </div>
++                    <div class="subsection">
++                        <div class="toggle-row">
++                            <span class="toggle-label">指挥官文本斜体:</span>
++                            <label class="toggle-switch">
++                                <input type="checkbox" id="commander-italic-toggle-left">
++                                <span class="toggle-slider"></span>
++                            </label>
++                        </div>
++                    </div>
++                    <div class="subsection">
++                        <div class="toggle-row">
++                            <span class="toggle-label">指挥官文本加粗:</span>
++                            <label class="toggle-switch">
++                                <input type="checkbox" id="commander-bold-toggle-left">
++                                <span class="toggle-slider"></span>
++                            </label>
++                        </div>
++                    </div>
++                    <div class="subsection">
++                        <div class="toggle-row">
++                            <span class="toggle-label">指挥官文本下划线:</span>
++                            <label class="toggle-switch">
++                                <input type="checkbox" id="commander-underline-toggle-left">
++                                <span class="toggle-slider"></span>
++                            </label>
++                        </div>
++                    </div>
++                    <div class="subsection">
++                        <div class="toggle-row">
++                            <span class="toggle-label">指挥官文本删除线:</span>
++                            <label class="toggle-switch">
++                                <input type="checkbox" id="commander-strike-toggle-left">
++                                <span class="toggle-slider"></span>
++                            </label>
++                        </div>
++                    </div>
+                 </div>
+ 
+                 <!-- 鸣潮模式左侧面板中立挂载点（由 ming.js 动态注入飞讯按钮等） -->
+@@ -400,6 +446,46 @@
+                         </div>
+                     </div>
+                     <div class="subsection">
++                        <label class="subsection-label">文本斜体:</label>
++                        <div class="toggle-row">
++                            <span class="toggle-label">启用斜体:</span>
++                            <label class="toggle-switch">
++                                <input type="checkbox" id="dialog-italic-toggle">
++                                <span class="toggle-slider"></span>
++                            </label>
++                        </div>
++                    </div>
++                    <div class="subsection">
++                        <label class="subsection-label">文本加粗:</label>
++                        <div class="toggle-row">
++                            <span class="toggle-label">启用加粗:</span>
++                            <label class="toggle-switch">
++                                <input type="checkbox" id="dialog-bold-toggle">
++                                <span class="toggle-slider"></span>
++                            </label>
++                        </div>
++                    </div>
++                    <div class="subsection">
++                        <label class="subsection-label">文本下划线:</label>
++                        <div class="toggle-row">
++                            <span class="toggle-label">启用下划线:</span>
++                            <label class="toggle-switch">
++                                <input type="checkbox" id="dialog-underline-toggle">
++                                <span class="toggle-slider"></span>
++                            </label>
++                        </div>
++                    </div>
++                    <div class="subsection">
++                        <label class="subsection-label">文本删除线:</label>
++                        <div class="toggle-row">
++                            <span class="toggle-label">启用删除线:</span>
++                            <label class="toggle-switch">
++                                <input type="checkbox" id="dialog-strike-toggle">
++                                <span class="toggle-slider"></span>
++                            </label>
++                        </div>
++                    </div>
++                    <div class="subsection">
+                         <label class="subsection-label">文本对齐:</label>
+                         <div class="format-buttons">
+                             <button id="dialog-align-left" class="format-btn align-btn active" title="左对齐" data-align="left">◀</button>
+@@ -477,6 +563,46 @@
+                         </div>
+                     </div>
+                     <div class="subsection">
++                        <label class="subsection-label">指挥官文本斜体:</label>
++                        <div class="toggle-row">
++                            <span class="toggle-label">启用斜体:</span>
++                            <label class="toggle-switch">
++                                <input type="checkbox" id="commander-italic-toggle">
++                                <span class="toggle-slider"></span>
++                            </label>
++                        </div>
++                    </div>
++                    <div class="subsection">
++                        <label class="subsection-label">指挥官文本加粗:</label>
++                        <div class="toggle-row">
++                            <span class="toggle-label">启用加粗:</span>
++                            <label class="toggle-switch">
++                                <input type="checkbox" id="commander-bold-toggle">
++                                <span class="toggle-slider"></span>
++                            </label>
++                        </div>
++                    </div>
++                    <div class="subsection">
++                        <label class="subsection-label">指挥官文本下划线:</label>
++                        <div class="toggle-row">
++                            <span class="toggle-label">启用下划线:</span>
++                            <label class="toggle-switch">
++                                <input type="checkbox" id="commander-underline-toggle">
++                                <span class="toggle-slider"></span>
++                            </label>
++                        </div>
++                    </div>
++                    <div class="subsection">
++                        <label class="subsection-label">指挥官文本删除线:</label>
++                        <div class="toggle-row">
++                            <span class="toggle-label">启用删除线:</span>
++                            <label class="toggle-switch">
++                                <input type="checkbox" id="commander-strike-toggle">
++                                <span class="toggle-slider"></span>
++                            </label>
++                        </div>
++                    </div>
++                    <div class="subsection">
+                         <label class="subsection-label">指挥官文本对齐:</label>
+                         <div class="format-buttons">
+                             <button id="commander-align-left" class="format-btn align-btn active" title="左对齐" data-align="left">◀</button>
+@@ -597,6 +723,12 @@
+ 	                <div id="export-preview-list" class="export-preview-list">
+ 	                    <!-- 预览列表项将动态添加到这里 -->
+ 	                </div>
++                <div class="apk-merge-bar" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0 4px;border-top:1px solid rgba(255,255,255,.12);margin-top:6px;">
++                    <span style="font-size:12px;opacity:.85;">合并导出（选中的画面合成一个文件）：</span>
++                    <button type="button" id="apk-merge-gif-btn" class="btn btn-secondary" style="padding:5px 12px;font-size:12px;">合并为 GIF</button>
++                    <button type="button" id="apk-merge-mp4-btn" class="btn btn-secondary" style="padding:5px 12px;font-size:12px;">合并为 MP4</button>
++                    <span style="font-size:11px;opacity:.6;">GIF：每画面一帧按阅读时长停留；MP4：逐画面连续录制</span>
++                </div>
+                 <div class="modal-footer">
+                     <button id="confirm-export-btn" class="btn btn-success">确认导出</button>
+                     <button id="cancel-export-btn" class="btn btn-secondary">取消</button>
+--- upstream/punishing/script.js	2026-12-23 16:56:53.000000000 +0800
++++ assets/www/script.js	2026-12-25 15:12:17.785059048 +0800
+@@ -440,13 +440,21 @@
+             color: '#ffffff',
+             fontSize: 16,
+             fontWeight: 400,
+-            textAlign: 'left'
++            textAlign: 'left',
++            italic: false,
++            bold: false,
++            underline: false,
++            strike: false
+         },
+         commander: {
+             color: '#000000',
+             fontSize: 14,
+             fontWeight: 400,
+-            textAlign: 'left'
++            textAlign: 'left',
++            italic: false,
++            bold: false,
++            underline: false,
++            strike: false
+         }
+     },
+ 
+@@ -576,6 +584,10 @@
+ 
+     // 文本格式化控件（compact版本 - 在更多设置中）
+     dialogColorInputCompact: document.getElementById('dialog-color-input-compact'),
++    dialogItalicToggle: document.getElementById('dialog-italic-toggle'),
++    dialogBoldToggle: document.getElementById('dialog-bold-toggle'),
++    dialogUnderlineToggle: document.getElementById('dialog-underline-toggle'),
++    dialogStrikeToggle: document.getElementById('dialog-strike-toggle'),
+     dialogSizeDecreaseCompact: document.getElementById('dialog-size-decrease-compact'),
+     dialogSizeIncreaseCompact: document.getElementById('dialog-size-increase-compact'),
+     dialogSizeValueCompact: document.getElementById('dialog-size-value'),
+@@ -586,6 +598,15 @@
+     // 文本格式化控件（完整版本 - 已删除）
+ 
+     commanderColorInputCompact: document.getElementById('commander-color-input-compact'),
++    commanderItalicToggle: document.getElementById('commander-italic-toggle'),
++    commanderItalicToggleLeft: document.getElementById('commander-italic-toggle-left'),
++    commanderBoldToggle: document.getElementById('commander-bold-toggle'),
++    commanderBoldToggleLeft: document.getElementById('commander-bold-toggle-left'),
++    commanderUnderlineToggle: document.getElementById('commander-underline-toggle'),
++    commanderUnderlineToggleLeft: document.getElementById('commander-underline-toggle-left'),
++    commanderStrikeToggle: document.getElementById('commander-strike-toggle'),
++    commanderStrikeToggleLeft: document.getElementById('commander-strike-toggle-left'),
++    commanderColorInputLeft: document.getElementById('commander-color-input-left'),
+     commanderSizeDecreaseCompact: document.getElementById('commander-size-decrease-compact'),
+     commanderSizeIncreaseCompact: document.getElementById('commander-size-increase-compact'),
+     commanderSizeValueCompact: document.getElementById('commander-size-value'),
+@@ -1147,10 +1168,14 @@
+         const dv = document.getElementById('dialog-color-value');
+         if (dv) dv.textContent = state.textFormatting.dialog.color;
+     }
+-    if (elements.commanderColorInputCompact) {
+-        elements.commanderColorInputCompact.value = state.textFormatting.commander.color;
+-        const cv = document.getElementById('commander-color-value');
+-        if (cv) cv.textContent = state.textFormatting.commander.color;
++    if (elements.commanderColorInputCompact || elements.commanderColorInputLeft) {
++        const cc = state.textFormatting.commander.color || '#000000';
++        if (elements.commanderColorInputCompact) elements.commanderColorInputCompact.value = cc;
++        if (elements.commanderColorInputLeft) elements.commanderColorInputLeft.value = cc;
++        ['commander-color-value', 'commander-color-value-left'].forEach(function (id) {
++            const el = document.getElementById(id);
++            if (el) el.textContent = cc;
++        });
+     }
+     if (elements.selFormatColor) {
+         elements.selFormatColor.value = state.selectionFormatColor;
+@@ -1249,6 +1274,16 @@
+         state.uploadedCharacters = JSON.parse(JSON.stringify(data.uploadedCharacters));
+     }
+     if (data.textFormatting) state.textFormatting = JSON.parse(JSON.stringify(data.textFormatting));
++    if (state.textFormatting) {
++        if (!state.textFormatting.dialog) state.textFormatting.dialog = { color: '#ffffff', fontSize: 16, fontWeight: 400, textAlign: 'left', italic: false };
++        if (!state.textFormatting.commander) state.textFormatting.commander = { color: '#000000', fontSize: 14, fontWeight: 400, textAlign: 'left', italic: false };
++        ['italic', 'bold', 'underline', 'strike'].forEach(function (k) {
++            if (typeof state.textFormatting.dialog[k] !== 'boolean') state.textFormatting.dialog[k] = false;
++            if (typeof state.textFormatting.commander[k] !== 'boolean') state.textFormatting.commander[k] = false;
++        });
++        if (!state.textFormatting.commander.fontSize) state.textFormatting.commander.fontSize = 14;
++        if (!state.textFormatting.commander.color) state.textFormatting.commander.color = '#000000';
++    }
+     if (typeof data.selectionFormatColor === 'string') state.selectionFormatColor = data.selectionFormatColor;
+     if (typeof data.selectionFormatSize === 'number') state.selectionFormatSize = data.selectionFormatSize;
+     if (typeof data.animationEnabled === 'boolean') state.animationEnabled = data.animationEnabled;
+@@ -1545,14 +1580,77 @@
+         });
+     }
+ 
+-    // 文本格式化 - 指挥官对话（compact版本）
++    // 文本格式化 - 指挥官文本颜色（左侧 + 更多设置 两处同步）
++    function onCommanderTextColorInput(e) {
++        const v = e.target.value;
++        state.textFormatting.commander.color = v;
++        ['commander-color-value', 'commander-color-value-left'].forEach(function (id) {
++            const el = document.getElementById(id);
++            if (el) el.textContent = v;
++        });
++        if (elements.commanderColorInputCompact) elements.commanderColorInputCompact.value = v;
++        if (elements.commanderColorInputLeft) elements.commanderColorInputLeft.value = v;
++        applyCommanderFormatting();
++        if (typeof markDirty === 'function') markDirty();
++    }
+     if (elements.commanderColorInputCompact) {
+-        elements.commanderColorInputCompact.addEventListener('input', (e) => {
+-            state.textFormatting.commander.color = e.target.value;
+-            applyCommanderFormatting();
++        elements.commanderColorInputCompact.addEventListener('input', onCommanderTextColorInput);
++    }
++    if (elements.commanderColorInputLeft) {
++        elements.commanderColorInputLeft.addEventListener('input', onCommanderTextColorInput);
++    }
++
++    if (elements.dialogItalicToggle) {
++        elements.dialogItalicToggle.addEventListener('change', function (e) {
++            state.textFormatting.dialog.italic = !!e.target.checked;
++            applyDialogFormatting();
++            if (typeof markDirty === 'function') markDirty();
+         });
+     }
+ 
++    function onCommanderItalicChange(e) {
++        const v = !!e.target.checked;
++        state.textFormatting.commander.italic = v;
++        if (elements.commanderItalicToggle) elements.commanderItalicToggle.checked = v;
++        if (elements.commanderItalicToggleLeft) elements.commanderItalicToggleLeft.checked = v;
++        applyCommanderFormatting();
++        if (typeof markDirty === 'function') markDirty();
++    }
++    if (elements.commanderItalicToggle) {
++        elements.commanderItalicToggle.addEventListener('change', onCommanderItalicChange);
++    }
++    if (elements.commanderItalicToggleLeft) {
++        elements.commanderItalicToggleLeft.addEventListener('change', onCommanderItalicChange);
++    }
++
++    function bindDialogStyleFlag(id, key) {
++        const el = elements[id];
++        if (!el) return;
++        el.addEventListener('change', function (e) {
++            state.textFormatting.dialog[key] = !!e.target.checked;
++            applyDialogFormatting();
++            if (typeof markDirty === 'function') markDirty();
++        });
++    }
++    bindDialogStyleFlag('dialogBoldToggle', 'bold');
++    bindDialogStyleFlag('dialogUnderlineToggle', 'underline');
++    bindDialogStyleFlag('dialogStrikeToggle', 'strike');
++
++    function bindCommanderStyleFlag(ids, key) {
++        ids.forEach(function (id) {
++            const el = elements[id];
++            if (!el) return;
++            el.addEventListener('change', function (e) {
++                state.textFormatting.commander[key] = !!e.target.checked;
++                applyCommanderFormatting();
++                if (typeof markDirty === 'function') markDirty();
++            });
++        });
++    }
++    bindCommanderStyleFlag(['commanderBoldToggle', 'commanderBoldToggleLeft'], 'bold');
++    bindCommanderStyleFlag(['commanderUnderlineToggle', 'commanderUnderlineToggleLeft'], 'underline');
++    bindCommanderStyleFlag(['commanderStrikeToggle', 'commanderStrikeToggleLeft'], 'strike');
++
+     if (elements.commanderSizeDecreaseCompact) {
+         elements.commanderSizeDecreaseCompact.addEventListener('click', () => {
+             if (state.textFormatting.commander.fontSize > 10) {
+@@ -3965,12 +4063,25 @@
+ }
+ 
+ // 应用文本输入框格式化
++function buildTextDecoration(format) {
++    const parts = [];
++    if (format && format.underline) parts.push('underline');
++    if (format && format.strike) parts.push('line-through');
++    return parts.length ? parts.join(' ') : 'none';
++}
++
+ function applyDialogFormatting() {
+     const format = state.textFormatting.dialog;
+     elements.dialogInput.style.color = format.color;
+     elements.dialogInput.style.fontSize = format.fontSize + 'px';
+-    elements.dialogInput.style.fontWeight = format.fontWeight;
++    elements.dialogInput.style.fontWeight = format.bold ? 'bold' : format.fontWeight;
+     elements.dialogInput.style.textAlign = format.textAlign;
++    elements.dialogInput.style.fontStyle = format.italic ? 'italic' : 'normal';
++    elements.dialogInput.style.textDecoration = buildTextDecoration(format);
++    if (elements.dialogItalicToggle) elements.dialogItalicToggle.checked = !!format.italic;
++    if (elements.dialogBoldToggle) elements.dialogBoldToggle.checked = !!format.bold;
++    if (elements.dialogUnderlineToggle) elements.dialogUnderlineToggle.checked = !!format.underline;
++    if (elements.dialogStrikeToggle) elements.dialogStrikeToggle.checked = !!format.strike;
+ 
+     // 更新信息显示
+     if (elements.dialogSizeInfo) elements.dialogSizeInfo.textContent = `大小: ${format.fontSize}px`;
+@@ -3999,8 +4110,14 @@
+     const format = state.textFormatting.commander;
+     elements.commanderText.style.color = format.color;
+     elements.commanderText.style.fontSize = format.fontSize + 'px';
+-    elements.commanderText.style.fontWeight = format.fontWeight;
++    elements.commanderText.style.fontWeight = format.bold ? 'bold' : format.fontWeight;
+     elements.commanderText.style.textAlign = format.textAlign;
++    elements.commanderText.style.fontStyle = format.italic ? 'italic' : 'normal';
++    elements.commanderText.style.textDecoration = buildTextDecoration(format);
++    [elements.commanderItalicToggle, elements.commanderItalicToggleLeft].forEach(function (el) { if (el) el.checked = !!format.italic; });
++    [elements.commanderBoldToggle, elements.commanderBoldToggleLeft].forEach(function (el) { if (el) el.checked = !!format.bold; });
++    [elements.commanderUnderlineToggle, elements.commanderUnderlineToggleLeft].forEach(function (el) { if (el) el.checked = !!format.underline; });
++    [elements.commanderStrikeToggle, elements.commanderStrikeToggleLeft].forEach(function (el) { if (el) el.checked = !!format.strike; });
+ 
+     // 更新信息显示
+     if (elements.commanderSizeInfo) elements.commanderSizeInfo.textContent = `大小: ${format.fontSize}px`;
+@@ -4100,8 +4217,10 @@
+     if (effective.length > 0) {
+         overlay.style.color = gc;
+         overlay.style.fontSize = gs + 'px';
+-        overlay.style.fontWeight = state.textFormatting.dialog.fontWeight;
++        overlay.style.fontWeight = state.textFormatting.dialog.bold ? 'bold' : state.textFormatting.dialog.fontWeight;
+         overlay.style.textAlign = state.textFormatting.dialog.textAlign;
++        overlay.style.fontStyle = state.textFormatting.dialog.italic ? 'italic' : 'normal';
++        overlay.style.textDecoration = buildTextDecoration(state.textFormatting.dialog);
+         overlay.style.lineHeight = getComputedStyle(elements.dialogInput).lineHeight;
+         overlay.style.fontFamily = getComputedStyle(elements.dialogInput).fontFamily;
+ 
+@@ -4290,8 +4409,10 @@
+         overlay.style.overflowWrap = 'break-word';
+         overlay.style.color = state.textFormatting.dialog.color;
+         overlay.style.fontSize = state.textFormatting.dialog.fontSize + 'px';
+-        overlay.style.fontWeight = state.textFormatting.dialog.fontWeight;
++        overlay.style.fontWeight = state.textFormatting.dialog.bold ? 'bold' : state.textFormatting.dialog.fontWeight;
+         overlay.style.textAlign = state.textFormatting.dialog.textAlign;
++        overlay.style.fontStyle = state.textFormatting.dialog.italic ? 'italic' : 'normal';
++        overlay.style.textDecoration = buildTextDecoration(state.textFormatting.dialog);
+         overlay.style.lineHeight = getComputedStyle(elements.dialogInput).lineHeight;
+         overlay.style.fontFamily = getComputedStyle(elements.dialogInput).fontFamily;
+         _exportOverlayActive = true;
+@@ -5081,7 +5202,7 @@
+ }
+ 
+ // 导出GIF为Blob（用于打包）
+-async function exportGIFToBlob(sceneIndex, fastMode = false) {
++async function exportGIFToBlob(sceneIndex, fastMode = false, sharedGif = null) {
+     const currentScene = state.scenes[sceneIndex];
+     const inputText = elements.dialogInput.value.trim();
+ 
+@@ -5108,24 +5229,27 @@
+     const targetWidth = state.exportResolution;
+     const targetHeight = Math.round(targetWidth / (16 / 9));
+ 
+-    // 创建GIF
+-    const workerBlobUrl = await getGifWorkerBlobUrl();
+-    const workerCount = fastMode
+-        ? Math.min(4, navigator.hardwareConcurrency || 2)
+-        : 2;
+-    const quality = fastMode ? Math.max(5, state.exportQuality) : state.exportQuality;
+-
+-    const gif = new GIF({
+-        workers: workerCount,
+-        quality: quality,
+-        width: targetWidth,
+-        height: targetHeight,
+-        workerScript: workerBlobUrl,
+-        background: '#000',
+-        transparent: null,
+-        dither: !fastMode,
+-        pixelRatio: 1
+-    });
++    // 创建GIF（合并导出时复用调用方传入的同一个 GIF 实例，逐画面追加动画帧）
++    let gif = sharedGif;
++    if (!gif) {
++        const workerBlobUrl = await getGifWorkerBlobUrl();
++        const workerCount = fastMode
++            ? Math.min(4, navigator.hardwareConcurrency || 2)
++            : 2;
++        const quality = fastMode ? Math.max(5, state.exportQuality) : state.exportQuality;
++
++        gif = new GIF({
++            workers: workerCount,
++            quality: quality,
++            width: targetWidth,
++            height: targetHeight,
++            workerScript: workerBlobUrl,
++            background: '#000',
++            transparent: null,
++            dither: !fastMode,
++            pixelRatio: 1
++        });
++    }
+ 
+     // 计算scale
+     const containerWidth = elements.previewContainer.offsetWidth;
+@@ -5275,6 +5399,11 @@
+     elements.commanderDialog.style.transform = originalCommanderTransform;
+     elements.commanderDialog.style.opacity = originalCommanderOpacity;
+ 
++    // 合并模式：帧已追加到共享 GIF，由调用方统一渲染
++    if (sharedGif) {
++        return true;
++    }
++
+     // 渲染GIF并返回Blob
+     return new Promise((resolve, reject) => {
+         gif.on('finished', (blob) => {
+@@ -7129,6 +7258,113 @@
+     else showToast(`整合导出完成：${ok}/${scenesArray.length} 个画面已按顺序整合为一个${ext === 'mp4' ? 'MP4' : 'WebM'}视频`, 'success');
+ }
+ 
++// 合并导出：将多个暂存画面按顺序合成一个 GIF（每个画面使用与单画面相同的打字机/指挥官滑入动画帧，再停留）
++async function exportMergedGifFromScenes(scenesArray) {
++    if (!scenesArray || scenesArray.length === 0) {
++        showToast('没有可导出的场景', 'warn');
++        return;
++    }
++    if (state.isExportAll) {
++        showToast('正在导出中，请等待完成...', 'warn');
++        return;
++    }
++    if (typeof GIF === 'undefined') {
++        showToast('GIF 组件未加载，无法合并导出', 'error');
++        return;
++    }
++
++    const originalScenes = JSON.parse(JSON.stringify(state.scenes));
++    const originalSceneIndex = state.currentSceneIndex;
++    let originalDialogValue = '';
++    try { originalDialogValue = elements.dialogInput.value; } catch (e) { /* ignore */ }
++
++    state.isExportAll = true;
++    state.shouldCancelExport = false;
++    state.exportAllProgress = { current: 0, total: scenesArray.length, failed: 0 };
++
++    const targetWidth = state.exportResolution || 1920;
++    const targetHeight = Math.round(targetWidth * 9 / 16);
++
++    showExportProgress('合并导出GIF中', true);
++    showAllExportProgress(0, scenesArray.length);
++
++    let gif = null;
++    let ok = 0, failed = 0;
++
++    try {
++        const workerBlobUrl = await getGifWorkerBlobUrl();
++        gif = new GIF({
++            workers: Math.min(4, navigator.hardwareConcurrency || 2),
++            quality: state.exportQuality,
++            width: targetWidth,
++            height: targetHeight,
++            workerScript: workerBlobUrl,
++            background: '#000',
++            transparent: null,
++            dither: true,
++            pixelRatio: 1
++        });
++
++        for (let i = 0; i < scenesArray.length; i++) {
++            if (state.shouldCancelExport) break;
++            const snap = scenesArray[i];
++            try {
++                restoreState(snap);
++                updatePreview();
++                await new Promise(resolve => setTimeout(resolve, 150));
++                // 复用单画面 GIF 的帧生成：打字机逐字帧 / 指挥官滑入帧 + 停留帧，全部追加进同一个 GIF
++                await exportGIFToBlob(state.currentSceneIndex, false, gif);
++                ok++;
++            } catch (err) {
++                failed++;
++                console.error(`第 ${i + 1} 个画面合并GIF失败:`, err);
++            }
++            state.exportAllProgress.current = i + 1;
++            showAllExportProgress(i + 1, scenesArray.length);
++            updateExportProgress(Math.round(((i + 1) / scenesArray.length) * 100), `正在合并第 ${i + 1}/${scenesArray.length} 个画面`);
++        }
++    } catch (err) {
++        console.error('合并导出GIF失败:', err);
++    } finally {
++        try {
++            restoreState({ scenes: originalScenes, currentSceneIndex: originalSceneIndex });
++            if (typeof _exportRestoreOverlay === 'function') _exportRestoreOverlay();
++            try { if (elements.dialogInput) elements.dialogInput.value = originalDialogValue; } catch (e) { /* ignore */ }
++            updatePreview();
++        } catch (e) {
++            console.error('恢复现场失败:', e);
++        }
++        state.isExportAll = false;
++    }
++
++    if (!gif || ok === 0) {
++        hideExportProgress();
++        showToast('合并导出GIF失败：没有可导出的画面', 'warn');
++        return;
++    }
++
++    updateExportProgress(95, '正在编码 GIF...');
++    try {
++        const blob = await new Promise((resolve, reject) => {
++            gif.on('finished', resolve);
++            gif.on('error', reject);
++            gif.render();
++        });
++        hideExportProgress();
++        const url = URL.createObjectURL(blob);
++        const link = document.createElement('a');
++        link.download = `合并GIF_${targetWidth}x${targetHeight}_${Date.now()}.gif`;
++        link.href = url;
++        link.click();
++        URL.revokeObjectURL(url);
++        showToast(`合并导出完成：${ok}/${scenesArray.length} 个画面已合成为一个 GIF`, 'success');
++    } catch (err) {
++        hideExportProgress();
++        showToast('合并导出GIF失败：' + (err && err.message ? err.message : err), 'error');
++    }
++}
++window.exportMergedGifFromScenes = exportMergedGifFromScenes;
++
+ // 导出多个场景为PNG格式
+ async function exportMultipleAsPng(scenesArray) {
+     if (!scenesArray || scenesArray.length === 0) {
+--- upstream/punishing/styles.css	2026-12-23 16:56:53.000000000 +0800
++++ assets/www/styles.css	2026-12-25 14:13:36.118997193 +0800
+@@ -980,7 +980,7 @@
+     transform: translateX(-50%);
+ }
+ 
+-/* 指挥官对话框 */
++/* 指挥官对话框（保持原尺寸，白色直角样式） */
+ .commander-dialog {
+     position: absolute;
+     top: 50%;
+@@ -997,17 +997,25 @@
+ .commander-text {
+     width: 100%;
+     height: 100%;
+-    background-color: rgba(255, 255, 255, 0.9);
+-    color: #000;
++    background-color: #ffffff;
++    color: #000000;
+     font-size: 0.875rem;
++    line-height: 1.4;
+     padding: 0.5rem;
+     resize: none;
+     outline: none;
+-    font-family: monospace;
+-    letter-spacing: 0.05em;
+-    border: 1px solid rgba(0, 0, 0, 0.2);
+-    border-radius: 4px;
+-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
++    font-family: "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
++    letter-spacing: 0.02em;
++    border: none;
++    border-radius: 0;
++    box-shadow: none;
++    box-sizing: border-box;
++    text-align: left;
++    overflow: hidden;
++}
++
++.commander-text::placeholder {
++    color: rgba(0, 0, 0, 0.35);
+ }
+ 
+ /* 对话区域 - 位于背景图内部底部 */

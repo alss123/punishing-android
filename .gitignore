@@ -1,0 +1,29 @@
+# 构建产物
+app-unsigned.apk
+app-aligned.apk
+app-release.apk
+*.apk
+gen/
+obj/
+dex/
+
+# 签名密钥（不要进仓库）
+keystore.jks
+*.jks
+*.keystore
+
+# 构建期生成
+assets/www/_sizes.json
+
+# 系统/编辑器
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+.idea/
+.vscode/
+node_modules/
+
+# extra generated
+*.idsig
+assets/webroot_sizes.json

@@ -1,0 +1,37 @@
+MIT License
+
+Copyright (c) 2026 Punishing Erchuang Android contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---------------------------------------------------------------------------
+SPECIAL NOTICE (takes precedence over the MIT grant above):
+
+1. This license applies ONLY to the Android wrapper code and the scripts
+   added/modified in this repository (src/, build.sh, res/, AndroidManifest.xml,
+   assets/www/{native-bridge,resource-pack,builtin-gallery,color-picker,
+   export-decoration-fix,merge-export}.js, and the modified site files).
+2. The upstream website in upstream/punishing/ (from
+   https://github.com/chenkei123/punishing) is NOT covered by this license;
+   its copyright belongs to its original author.
+3. All game assets (character art, backgrounds, icons, names, etc.) in
+   assets/www/huaxu/, assets/www/backgrounds/, assets/www/characters/ and the
+   bundled website are the property of Kuro Games (库洛游戏) and are included
+   for fan-made, non-commercial use only. They are NOT licensed under MIT.
+4. Do not use this project commercially.

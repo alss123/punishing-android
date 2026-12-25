@@ -1,0 +1,44 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y openjdk-17-jdk-headless aapt apksigner zipalign unzip python3 android-sdk-platform-23
+          mkdir -p /tmp/android
+          cd /tmp/android
+          curl -sL -o bt.zip https://dl.google.com/android/repository/build-tools_r35_linux.zip
+          unzip -q bt.zip -d bt
+          curl -sL -o plat.zip https://dl.google.com/android/repository/platform-35_r01.zip
+          unzip -q plat.zip -d plat
+          ls /tmp/android/bt /tmp/android/plat
+
+      - name: Build APK
+        env:
+          KEYSTORE: ci-release.jks
+          KEYSTORE_PASS: ci-signing-key
+          KEY_ALIAS: punishing
+          OUT_DIR: build-out
+        run: |
+          mkdir -p build-out
+          chmod +x build.sh
+          ./build.sh
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: punishing-android-apk
+          path: build-out/*.apk
+          if-no-files-found: error
