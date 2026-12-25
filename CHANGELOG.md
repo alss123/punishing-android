@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1
+- 彻底精简界面（simple-ui.js）：移除欢迎页/声明栏/帮助；左栏只留 背景 / 内置背景库 / 角色立绘 / 内置立绘库 / 场景 / 指挥官；右栏只留 对话文本 / 动画 / 导出 / 工程 JSON
+- 移除鸣潮模式：删除 ming-mode/、ming-script-automation.js、bottom-export-bar.js，index.html 清理全部 ming 引用与图层；同时移除新手教程/剧本模式/分屏脚本加载器
+- 对话文本颜色/大小/斜体/加粗/下划线/删除线/选中样式/选中颜色/对齐 从「更多设置」搬到右栏「对话文本」；指挥官大小/对齐搬到左侧「指挥官对话」；分辨率移入导出区
+- 移除 deploy.js / updatenotice.js / tutorial.js / script-automation.js
+
 ## 2.0
 - 选中文字单独染色：styleSpans 支持 color 覆盖（与加粗/斜体/下划线/删除线一起），对话框与指挥官各有一个「选中文字颜色」色块，选中的文字点色块即可单独改色；「清除」同时清掉颜色与字形样式
 - 版本号改为 2.0（versionCode 22）
