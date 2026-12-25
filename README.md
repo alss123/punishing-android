@@ -1,6 +1,6 @@
 # 战双二创 · Android 离线版（Punishing Erchuang Android）
 
-把 [chenkei123/punishing](https://github.com/chenkei123/punishing)（战双帕弥什 剧情二创制作网站）封装成 Android 离线应用的工程（已移除鸣潮模式）：内置全部站点文件、立绘素材与场景背景，横屏使用，导出直接进相册。
+把 [chenkei123/punishing](https://github.com/chenkei123/punishing)（战双帕弥什 / 鸣潮 剧情二创制作网站）封装成 Android 离线应用的工程：内置全部站点文件、立绘素材与场景背景，横屏使用，导出直接进相册。
 
 > ⚠️ **非官方同人工具**：本项目与库洛游戏（Kuro Games）及《战双帕弥什》《鸣潮》官方无关；字体/立绘/背景等游戏素材版权归库洛游戏所有，仅供学习交流与二创创作，禁止商用。详见 [DISCLAIMER.md](DISCLAIMER.md)。
 
