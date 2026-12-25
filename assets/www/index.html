@@ -3,7 +3,6 @@
 <head>
     <script src="native-bridge.js"></script>
     <script src="color-picker.js"></script>
-    <script src="resource-pack.js" defer></script>
     <script src="builtin-gallery.js" defer></script>
     <script src="export-decoration-fix.js" defer></script>
     <script src="merge-export.js" defer></script>
@@ -127,6 +126,47 @@
                             <button class="file-btn">选择文件</button>
                             <span class="file-name">未选择文件</span>
                             <input type="file" id="upload-character-left" accept="image/*" hidden>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 对话框文本样式（独立于指挥官文本） -->
+                <div class="section" id="apk-dialog-style-section">
+                    <h3 class="section-title">对话框文本样式</h3>
+                    <div class="subsection">
+                        <div class="toggle-row">
+                            <span class="toggle-label">斜体:</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="dialog-italic-toggle-left">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="subsection">
+                        <div class="toggle-row">
+                            <span class="toggle-label">加粗:</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="dialog-bold-toggle-left">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="subsection">
+                        <div class="toggle-row">
+                            <span class="toggle-label">下划线:</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="dialog-underline-toggle-left">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="subsection">
+                        <div class="toggle-row">
+                            <span class="toggle-label">删除线:</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="dialog-strike-toggle-left">
+                                <span class="toggle-slider"></span>
+                            </label>
                         </div>
                     </div>
                 </div>
@@ -446,7 +486,7 @@
                         </div>
                     </div>
                     <div class="subsection">
-                        <label class="subsection-label">文本斜体:</label>
+                        <label class="subsection-label">对话框文本斜体:</label>
                         <div class="toggle-row">
                             <span class="toggle-label">启用斜体:</span>
                             <label class="toggle-switch">
@@ -456,7 +496,7 @@
                         </div>
                     </div>
                     <div class="subsection">
-                        <label class="subsection-label">文本加粗:</label>
+                        <label class="subsection-label">对话框文本加粗:</label>
                         <div class="toggle-row">
                             <span class="toggle-label">启用加粗:</span>
                             <label class="toggle-switch">
@@ -466,7 +506,7 @@
                         </div>
                     </div>
                     <div class="subsection">
-                        <label class="subsection-label">文本下划线:</label>
+                        <label class="subsection-label">对话框文本下划线:</label>
                         <div class="toggle-row">
                             <span class="toggle-label">启用下划线:</span>
                             <label class="toggle-switch">
@@ -476,7 +516,7 @@
                         </div>
                     </div>
                     <div class="subsection">
-                        <label class="subsection-label">文本删除线:</label>
+                        <label class="subsection-label">对话框文本删除线:</label>
                         <div class="toggle-row">
                             <span class="toggle-label">启用删除线:</span>
                             <label class="toggle-switch">

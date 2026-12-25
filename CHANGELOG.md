@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.19.0
+- 移除 ZIP 资源包导入功能：删除 `resource-pack.js` 与 index.html 引用（立绘/背景已内置，不再需要导入）
+- 底部导航移除多余的「导出」按钮（`bottom-export-bar.js` 只创建/挂载「全部导出」；右侧面板导出按钮保留）
+- 对话框文本样式：左面板新增「对话框文本样式」区（斜体/加粗/下划线/删除线，独立于指挥官文本），与「更多设置 → 文本设置」里原有的对话框开关双向同步
+- 「更多设置」里对话文本开关标签改为「对话框文本斜体/加粗/下划线/删除线」，以免与指挥官文本混淆
+
 ## 1.17.0
 - 修复合并 GIF 不是动图：合并导出复用单画面 GIF 的字帧/滑入帧生成（`exportGIFToBlob(sceneIndex, fastMode, sharedGif)`），逐画面追加到同一个 GIF 后统一编码
 - 新增合并导出 MP4（`exportMergedMp4FromScenes` 复用）与 GIF（`exportMergedGifFromScenes`）；入口在「导出预览」弹窗底部「合并为 GIF / 合并为 MP4」

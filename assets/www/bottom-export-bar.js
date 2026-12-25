@@ -69,13 +69,8 @@
     /* ============ 底栏按钮注入 ============ */
 
     function createButtons() {
-        btnExport = document.createElement('button');
-        btnExport.type = 'button';
-        btnExport.id = 'beb-export-btn';
-        btnExport.className = 'beb-btn beb-btn-success';
-        btnExport.textContent = '导出';
-        btnExport.title = '导出当前画面（PNG / GIF / MP4）';
-        btnExport.addEventListener('click', function () { openFormatModal('single'); });
+        // 「导出当前画面」按钮已移除（右侧面板已有导出按钮，避免重复）
+        btnExport = null;
 
         btnAll = document.createElement('button');
         btnAll.type = 'button';
@@ -87,8 +82,7 @@
     }
 
     function mountIntoNav(nav) {
-        if (!nav || !btnExport) return false;
-        if (!document.getElementById('beb-export-btn')) nav.insertBefore(btnExport, nav.firstChild);
+        if (!nav || !btnAll) return false;
         if (!document.getElementById('beb-export-all-btn')) nav.appendChild(btnAll);
         return true;
     }

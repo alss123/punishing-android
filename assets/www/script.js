@@ -588,6 +588,10 @@ const elements = {
     dialogBoldToggle: document.getElementById('dialog-bold-toggle'),
     dialogUnderlineToggle: document.getElementById('dialog-underline-toggle'),
     dialogStrikeToggle: document.getElementById('dialog-strike-toggle'),
+    dialogItalicToggleLeft: document.getElementById('dialog-italic-toggle-left'),
+    dialogBoldToggleLeft: document.getElementById('dialog-bold-toggle-left'),
+    dialogUnderlineToggleLeft: document.getElementById('dialog-underline-toggle-left'),
+    dialogStrikeToggleLeft: document.getElementById('dialog-strike-toggle-left'),
     dialogSizeDecreaseCompact: document.getElementById('dialog-size-decrease-compact'),
     dialogSizeIncreaseCompact: document.getElementById('dialog-size-increase-compact'),
     dialogSizeValueCompact: document.getElementById('dialog-size-value'),
@@ -1600,13 +1604,15 @@ const oldColor = state.textFormatting.dialog.color;
         elements.commanderColorInputLeft.addEventListener('input', onCommanderTextColorInput);
     }
 
-    if (elements.dialogItalicToggle) {
-        elements.dialogItalicToggle.addEventListener('change', function (e) {
-            state.textFormatting.dialog.italic = !!e.target.checked;
-            applyDialogFormatting();
-            if (typeof markDirty === 'function') markDirty();
-        });
+    function onDialogItalicChange(e) {
+        state.textFormatting.dialog.italic = !!e.target.checked;
+        if (elements.dialogItalicToggle) elements.dialogItalicToggle.checked = !!e.target.checked;
+        if (elements.dialogItalicToggleLeft) elements.dialogItalicToggleLeft.checked = !!e.target.checked;
+        applyDialogFormatting();
+        if (typeof markDirty === 'function') markDirty();
     }
+    if (elements.dialogItalicToggle) elements.dialogItalicToggle.addEventListener('change', onDialogItalicChange);
+    if (elements.dialogItalicToggleLeft) elements.dialogItalicToggleLeft.addEventListener('change', onDialogItalicChange);
 
     function onCommanderItalicChange(e) {
         const v = !!e.target.checked;
@@ -1623,18 +1629,20 @@ const oldColor = state.textFormatting.dialog.color;
         elements.commanderItalicToggleLeft.addEventListener('change', onCommanderItalicChange);
     }
 
-    function bindDialogStyleFlag(id, key) {
-        const el = elements[id];
-        if (!el) return;
-        el.addEventListener('change', function (e) {
-            state.textFormatting.dialog[key] = !!e.target.checked;
-            applyDialogFormatting();
-            if (typeof markDirty === 'function') markDirty();
+    function bindDialogStyleFlag(ids, key) {
+        ids.forEach(function (id) {
+            const el = elements[id];
+            if (!el) return;
+            el.addEventListener('change', function (e) {
+                state.textFormatting.dialog[key] = !!e.target.checked;
+                applyDialogFormatting();
+                if (typeof markDirty === 'function') markDirty();
+            });
         });
     }
-    bindDialogStyleFlag('dialogBoldToggle', 'bold');
-    bindDialogStyleFlag('dialogUnderlineToggle', 'underline');
-    bindDialogStyleFlag('dialogStrikeToggle', 'strike');
+    bindDialogStyleFlag(['dialogBoldToggle', 'dialogBoldToggleLeft'], 'bold');
+    bindDialogStyleFlag(['dialogUnderlineToggle', 'dialogUnderlineToggleLeft'], 'underline');
+    bindDialogStyleFlag(['dialogStrikeToggle', 'dialogStrikeToggleLeft'], 'strike');
 
     function bindCommanderStyleFlag(ids, key) {
         ids.forEach(function (id) {
@@ -4078,10 +4086,10 @@ function applyDialogFormatting() {
     elements.dialogInput.style.textAlign = format.textAlign;
     elements.dialogInput.style.fontStyle = format.italic ? 'italic' : 'normal';
     elements.dialogInput.style.textDecoration = buildTextDecoration(format);
-    if (elements.dialogItalicToggle) elements.dialogItalicToggle.checked = !!format.italic;
-    if (elements.dialogBoldToggle) elements.dialogBoldToggle.checked = !!format.bold;
-    if (elements.dialogUnderlineToggle) elements.dialogUnderlineToggle.checked = !!format.underline;
-    if (elements.dialogStrikeToggle) elements.dialogStrikeToggle.checked = !!format.strike;
+    [elements.dialogItalicToggle, elements.dialogItalicToggleLeft].forEach(function (el) { if (el) el.checked = !!format.italic; });
+    [elements.dialogBoldToggle, elements.dialogBoldToggleLeft].forEach(function (el) { if (el) el.checked = !!format.bold; });
+    [elements.dialogUnderlineToggle, elements.dialogUnderlineToggleLeft].forEach(function (el) { if (el) el.checked = !!format.underline; });
+    [elements.dialogStrikeToggle, elements.dialogStrikeToggleLeft].forEach(function (el) { if (el) el.checked = !!format.strike; });
 
     // 更新信息显示
     if (elements.dialogSizeInfo) elements.dialogSizeInfo.textContent = `大小: ${format.fontSize}px`;
