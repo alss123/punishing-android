@@ -65,6 +65,248 @@ function colorsEqual(a, b) {
     return normalizeHexColor(a) === normalizeHexColor(b);
 }
 
+// ========== 选中文本的 加粗/斜体/下划线/删除线 覆盖（styleSpans，与颜色/字号 formatRuns 独立） ==========
+const TEXT_STYLE_FLAGS = ['italic', 'bold', 'underline', 'strike'];
+
+function styleMapsFromSpans(textLen, spans) {
+    const maps = { italic: new Array(textLen), bold: new Array(textLen), underline: new Array(textLen), strike: new Array(textLen) };
+    (spans || []).forEach(function (sp) {
+        if (!sp || typeof sp.start !== 'number' || typeof sp.end !== 'number') return;
+        const s = Math.max(0, Math.min(textLen, sp.start));
+        const e = Math.max(0, Math.min(textLen, sp.end));
+        if (e <= s) return;
+        for (let i = s; i < e; i++) {
+            TEXT_STYLE_FLAGS.forEach(function (f) {
+                if (typeof sp[f] === 'boolean') maps[f][i] = sp[f];
+            });
+        }
+    });
+    return maps;
+}
+
+function styleSpansFromMaps(textLen, maps) {
+    const spans = [];
+    const sigAt = function (i) {
+        const o = {};
+        let any = false;
+        TEXT_STYLE_FLAGS.forEach(function (f) {
+            if (maps[f][i] !== undefined) { o[f] = maps[f][i]; any = true; }
+        });
+        return any ? o : null;
+    };
+    const same = function (a, b) {
+        if (!a || !b) return a === b;
+        for (let k = 0; k < TEXT_STYLE_FLAGS.length; k++) {
+            const f = TEXT_STYLE_FLAGS[k];
+            if (a[f] !== b[f]) return false;
+        }
+        return true;
+    };
+    let cur = null, start = 0;
+    for (let i = 0; i <= textLen; i++) {
+        const s = i < textLen ? sigAt(i) : null;
+        if (!same(cur, s)) {
+            if (cur) spans.push(Object.assign({ start: start, end: i }, cur));
+            cur = s; start = i;
+        }
+    }
+    return spans;
+}
+
+function clampStyleSpans(spans, textLen) {
+    return styleSpansFromMaps(textLen, styleMapsFromSpans(textLen, spans));
+}
+
+function toggleStyleOnRange(textLen, spans, start, end, flag, globalValue) {
+    const maps = styleMapsFromSpans(textLen, spans);
+    let allOn = true;
+    for (let i = start; i < end; i++) {
+        const eff = maps[flag][i] !== undefined ? maps[flag][i] : !!globalValue;
+        if (!eff) { allOn = false; break; }
+    }
+    const nv = !allOn;
+    for (let i = start; i < end; i++) maps[flag][i] = nv;
+    return styleSpansFromMaps(textLen, maps);
+}
+
+function clearStylesOnRange(textLen, spans, start, end) {
+    const maps = styleMapsFromSpans(textLen, spans);
+    for (let i = start; i < end; i++) TEXT_STYLE_FLAGS.forEach(function (f) { maps[f][i] = undefined; });
+    return styleSpansFromMaps(textLen, maps);
+}
+
+function adjustStyleSpansAfterTextEdit(spans, oldText, newText) {
+    if (!spans || !spans.length) return [];
+    const oldLen = oldText.length, newLen = newText.length;
+    if (oldText === newText) return clampStyleSpans(spans, newLen);
+    if (!newLen) return [];
+    let i = 0;
+    while (i < oldLen && i < newLen && oldText[i] === newText[i]) i++;
+    let o = oldLen - 1, n = newLen - 1;
+    while (o >= i && n >= i && oldText[o] === newText[n]) { o--; n--; }
+    const delta = newLen - oldLen;
+    const out = [];
+    spans.forEach(function (sp) {
+        let s = sp.start, e = sp.end;
+        if (e <= i) { /* 编辑点之前，不变 */ }
+        else if (s >= o + 1) { s += delta; e += delta; }
+        else { s = Math.min(s, i); e = e + delta; }
+        s = Math.max(0, Math.min(newLen, s));
+        e = Math.max(0, Math.min(newLen, e));
+        if (e > s) out.push(Object.assign({}, sp, { start: s, end: e }));
+    });
+    return styleSpansFromMaps(newLen, styleMapsFromSpans(newLen, out));
+}
+
+/** 按逐字符计算出的 颜色/字号/加粗/斜体/下划线/删除线 构建 HTML（对话框与指挥官共用） */
+function buildStyledSpanHTML(text, opts) {
+    const len = text.length;
+    if (!len) return '';
+    const gc = opts.globalColor, gs = opts.globalFontSize;
+    const flags = opts.globalFlags || {};
+    const gi = !!flags.italic, gb = !!flags.bold, gu = !!flags.underline, gst = !!flags.strike;
+    const runs = (opts.formatRuns || []).slice().sort(function (a, b) { return a.start - b.start; });
+    const maps = styleMapsFromSpans(len, opts.styleSpans || []);
+    const colors = new Array(len), sizes = new Array(len);
+    let curColor = gc, curSize = gs, ri = 0;
+    for (let pos = 0; pos < len; pos++) {
+        while (ri < runs.length && runs[ri].start <= pos) {
+            const r = runs[ri];
+            if (r.color) curColor = r.color;
+            if (r.fontSize) curSize = r.fontSize;
+            ri++;
+        }
+        colors[pos] = curColor; sizes[pos] = curSize;
+    }
+    const sigAt = function (pos) {
+        return [colors[pos], sizes[pos],
+            maps.italic[pos] !== undefined ? maps.italic[pos] : gi,
+            maps.bold[pos] !== undefined ? maps.bold[pos] : gb,
+            maps.underline[pos] !== undefined ? maps.underline[pos] : gu,
+            maps.strike[pos] !== undefined ? maps.strike[pos] : gst];
+    };
+    let html = '', pos = 0;
+    while (pos < len) {
+        const sig = sigAt(pos);
+        let end = pos + 1;
+        while (end < len) {
+            const n = sigAt(end);
+            if (n[0] !== sig[0] || n[1] !== sig[1] || n[2] !== sig[2] || n[3] !== sig[3] || n[4] !== sig[4] || n[5] !== sig[5]) break;
+            end++;
+        }
+        const styles = [];
+        if (sig[0] && !colorsEqual(sig[0], gc)) styles.push('color:' + sig[0]);
+        if (sig[1] && sig[1] !== gs) styles.push('font-size:' + sig[1] + 'px');
+        if (sig[2] !== gi) styles.push('font-style:' + (sig[2] ? 'italic' : 'normal'));
+        if (sig[3] !== gb) styles.push('font-weight:' + (sig[3] ? 'bold' : 'normal'));
+        if (sig[4] !== gu || sig[5] !== gst) {
+            const parts = [];
+            if (sig[4]) parts.push('underline');
+            if (sig[5]) parts.push('line-through');
+            styles.push('text-decoration:' + (parts.length ? parts.join(' ') : 'none'));
+        }
+        const chunk = text.substring(pos, end);
+        html += styles.length ? '<span style="' + styles.join(';') + '">' + escapeHtml(chunk) + '</span>' : escapeHtml(chunk);
+        pos = end;
+    }
+    return html;
+}
+
+// 对话框 styleSpans 存取（有已保存对话则存 dialog.styleSpans，否则存 scene.pendingStyleSpans）
+function getStyleSpansForOverlay() {
+    if (state.scenes.length === 0) return [];
+    const currentScene = state.scenes[state.currentSceneIndex];
+    const hasDialogSlot = currentScene.dialogs.length > 0 &&
+        currentScene.currentDialogIndex < currentScene.dialogs.length;
+    if (hasDialogSlot) {
+        const dialog = currentScene.dialogs[currentScene.currentDialogIndex];
+        return dialog.styleSpans || [];
+    }
+    return currentScene.pendingStyleSpans || [];
+}
+
+function syncStyleSpansToStorage(spans) {
+    if (state.scenes.length === 0) return;
+    const currentScene = state.scenes[state.currentSceneIndex];
+    const text = elements.dialogInput ? (elements.dialogInput.value || '') : '';
+    const normalized = clampStyleSpans(spans, text.length);
+    const hasDialogSlot = currentScene.dialogs.length > 0 &&
+        currentScene.currentDialogIndex < currentScene.dialogs.length;
+    if (hasDialogSlot) {
+        const dialog = currentScene.dialogs[currentScene.currentDialogIndex];
+        if (normalized.length) dialog.styleSpans = normalized; else delete dialog.styleSpans;
+        delete currentScene.pendingStyleSpans;
+    } else {
+        if (normalized.length) currentScene.pendingStyleSpans = normalized; else delete currentScene.pendingStyleSpans;
+    }
+}
+
+function syncStyleSpansOnTextChange(oldText, newText) {
+    if (oldText === newText || state.scenes.length === 0) return;
+    const currentScene = state.scenes[state.currentSceneIndex];
+    const hasDialogSlot = currentScene.dialogs.length > 0 &&
+        currentScene.currentDialogIndex < currentScene.dialogs.length;
+    if (hasDialogSlot) {
+        const dialog = currentScene.dialogs[currentScene.currentDialogIndex];
+        const next = adjustStyleSpansAfterTextEdit(dialog.styleSpans || [], oldText, newText);
+        if (next.length) dialog.styleSpans = next; else delete dialog.styleSpans;
+    } else {
+        const next = adjustStyleSpansAfterTextEdit(currentScene.pendingStyleSpans || [], oldText, newText);
+        if (next.length) currentScene.pendingStyleSpans = next; else delete currentScene.pendingStyleSpans;
+    }
+}
+
+// 指挥官 styleSpans 存取（scene.commanderStyleSpans）
+function getCommanderStyleSpans() {
+    if (state.scenes.length === 0) return [];
+    const scene = state.scenes[state.currentSceneIndex];
+    return scene.commanderStyleSpans || [];
+}
+
+function setCommanderStyleSpans(spans) {
+    if (state.scenes.length === 0) return;
+    const scene = state.scenes[state.currentSceneIndex];
+    const text = elements.commanderText ? (elements.commanderText.value || '') : '';
+    const normalized = clampStyleSpans(spans, text.length);
+    if (normalized.length) scene.commanderStyleSpans = normalized; else delete scene.commanderStyleSpans;
+}
+
+function updateCommanderFormattedOverlay() {
+    const overlay = document.getElementById('commander-formatted-overlay');
+    const ta = elements.commanderText;
+    if (!overlay || !ta) return;
+    const fmt = state.textFormatting.commander;
+    const text = ta.value || '';
+    const spans = getCommanderStyleSpans();
+    const hasSpans = !!(spans && spans.length > 0 && text.length > 0);
+    if (hasSpans) {
+        const cs = getComputedStyle(ta);
+        overlay.style.fontSize = (fmt.fontSize || 14) + 'px';
+        overlay.style.fontFamily = cs.fontFamily || 'sans-serif';
+        overlay.style.color = fmt.color || '#000000';
+        overlay.style.fontWeight = fmt.bold ? 'bold' : fmt.fontWeight;
+        overlay.style.fontStyle = fmt.italic ? 'italic' : 'normal';
+        overlay.style.textDecoration = buildTextDecoration(fmt);
+        overlay.style.textAlign = fmt.textAlign || 'left';
+        overlay.style.lineHeight = cs.lineHeight || '1.4';
+        overlay.style.letterSpacing = cs.letterSpacing || '0.02em';
+        overlay.style.padding = cs.padding;
+        overlay.innerHTML = buildStyledSpanHTML(text, {
+            globalColor: fmt.color || '#000000',
+            globalFontSize: fmt.fontSize || 14,
+            formatRuns: [],
+            styleSpans: spans,
+            globalFlags: fmt
+        });
+        overlay.style.display = 'block';
+        ta.style.color = 'transparent';
+    } else {
+        overlay.style.display = 'none';
+        overlay.innerHTML = '';
+        ta.style.color = fmt.color || '#000000';
+    }
+}
+
 function nextFormatDiffersFromGlobal() {
     const gc = state.textFormatting.dialog.color;
     const gs = state.textFormatting.dialog.fontSize;
@@ -307,9 +549,11 @@ function pushInputAsDialogIfNeeded(currentScene) {
     currentScene.dialogs.push({
         character: name,
         text: inputText,
-        formatRuns: runs
+        formatRuns: runs,
+        styleSpans: clampStyleSpans(currentScene.pendingStyleSpans || [], raw.length)
     });
     delete currentScene.pendingFormatRuns;
+    delete currentScene.pendingStyleSpans;
     currentScene.currentDialogIndex = currentScene.dialogs.length - 1;
 }
 
@@ -327,7 +571,19 @@ function migrateAllProjectFormatRuns() {
                         clampFormatRunsForText(d.formatRuns, d.text.length)
                     ).filter(r => runHasEffect(r, gc, gs));
                 }
+                if (d.text != null && d.styleSpans && d.styleSpans.length) {
+                    const clamped = clampStyleSpans(d.styleSpans, d.text.length);
+                    if (clamped.length) d.styleSpans = clamped; else delete d.styleSpans;
+                }
             });
+        }
+        if (scene.pendingStyleSpans && scene.pendingStyleSpans.length) {
+            scene.pendingStyleSpans = clampStyleSpans(scene.pendingStyleSpans, 100000);
+        }
+        if (scene.commanderStyleSpans && scene.commanderStyleSpans.length) {
+            const ctext = scene.commanderText || '';
+            const clamped = clampStyleSpans(scene.commanderStyleSpans, ctext.length);
+            if (clamped.length) scene.commanderStyleSpans = clamped; else delete scene.commanderStyleSpans;
         }
     };
     state.scenes.forEach(walkScene);
@@ -1644,6 +1900,65 @@ const oldColor = state.textFormatting.dialog.color;
     bindDialogStyleFlag(['dialogUnderlineToggle', 'dialogUnderlineToggleLeft'], 'underline');
     bindDialogStyleFlag(['dialogStrikeToggle', 'dialogStrikeToggleLeft'], 'strike');
 
+    // ===== 选中文字样式（加粗/斜体/下划线/删除线）：对话框 =====
+    function applyDialogSelectionStyle(flag, clear) {
+        const ta = elements.dialogInput;
+        if (!ta) return;
+        const s = ta.selectionStart, e = ta.selectionEnd;
+        if (typeof s !== 'number' || typeof e !== 'number' || s === e) {
+            showToast('请先在对话框中选中要设置的文字', 'warn');
+            return;
+        }
+        const text = ta.value || '';
+        const from = Math.max(0, Math.min(s, e));
+        const to = Math.min(text.length, Math.max(s, e));
+        if (to <= from) { showToast('请先在对话框中选中要设置的文字', 'warn'); return; }
+        const cur = getStyleSpansForOverlay();
+        const next = clear
+            ? clearStylesOnRange(text.length, cur, from, to)
+            : toggleStyleOnRange(text.length, cur, from, to, flag, state.textFormatting.dialog[flag]);
+        syncStyleSpansToStorage(next);
+        updateFormattedOverlay();
+        if (currentLoadedSnapshotIndex !== null) markLoadedSnapshotModified();
+        if (typeof markDirty === 'function') markDirty();
+    }
+    [['sel-dlg-bold', 'bold'], ['sel-dlg-italic', 'italic'], ['sel-dlg-underline', 'underline'], ['sel-dlg-strike', 'strike']].forEach(function (p) {
+        const b = document.getElementById(p[0]);
+        if (b) b.addEventListener('click', function () { applyDialogSelectionStyle(p[1], false); });
+    });
+    const selDlgClear = document.getElementById('sel-dlg-clear');
+    if (selDlgClear) selDlgClear.addEventListener('click', function () { applyDialogSelectionStyle(null, true); });
+
+    // ===== 选中文字样式：指挥官文本 =====
+    function applyCommanderSelectionStyle(flag, clear) {
+        const ta = elements.commanderText;
+        if (!ta) return;
+        const s = ta.selectionStart, e = ta.selectionEnd;
+        if (typeof s !== 'number' || typeof e !== 'number' || s === e) {
+            showToast('请先在指挥官对话框中选中要设置的文字', 'warn');
+            return;
+        }
+        if (state.scenes.length === 0) { showToast('还没有场景', 'warn'); return; }
+        const text = ta.value || '';
+        const from = Math.max(0, Math.min(s, e));
+        const to = Math.min(text.length, Math.max(s, e));
+        if (to <= from) { showToast('请先在指挥官对话框中选中要设置的文字', 'warn'); return; }
+        const cur = getCommanderStyleSpans();
+        const next = clear
+            ? clearStylesOnRange(text.length, cur, from, to)
+            : toggleStyleOnRange(text.length, cur, from, to, flag, state.textFormatting.commander[flag]);
+        setCommanderStyleSpans(next);
+        updateCommanderFormattedOverlay();
+        if (currentLoadedSnapshotIndex !== null) markLoadedSnapshotModified();
+        if (typeof markDirty === 'function') markDirty();
+    }
+    [['sel-cmd-bold', 'bold'], ['sel-cmd-italic', 'italic'], ['sel-cmd-underline', 'underline'], ['sel-cmd-strike', 'strike']].forEach(function (p) {
+        const b = document.getElementById(p[0]);
+        if (b) b.addEventListener('click', function () { applyCommanderSelectionStyle(p[1], false); });
+    });
+    const selCmdClear = document.getElementById('sel-cmd-clear');
+    if (selCmdClear) selCmdClear.addEventListener('click', function () { applyCommanderSelectionStyle(null, true); });
+
     function bindCommanderStyleFlag(ids, key) {
         ids.forEach(function (id) {
             const el = elements[id];
@@ -1797,6 +2112,7 @@ elements.exportGifBtnLeft.addEventListener('click', () => exportGIF());
         state.isTypingUnsaved = val.trim().length > 0;
         syncFormatRunsOnTextChange(prev, val);
         applyIncomingTextNextFormat(prev, val);
+        syncStyleSpansOnTextChange(prev, val);
         dialogInputPrevForRuns = val;
         updateFormattedOverlay();
         if (currentLoadedSnapshotIndex !== null) markLoadedSnapshotModified();
@@ -1834,8 +2150,14 @@ elements.exportGifBtnLeft.addEventListener('click', () => exportGIF());
     // 指挥官文本输入
     elements.commanderText.addEventListener('input', (e) => {
         if (state.scenes.length > 0) {
-            state.scenes[state.currentSceneIndex].commanderText = e.target.value;
+            const curScene = state.scenes[state.currentSceneIndex];
+            const prevCommanderText = curScene.commanderText || '';
+            const nextCommanderText = e.target.value;
+            const nextSpans = adjustStyleSpansAfterTextEdit(curScene.commanderStyleSpans || [], prevCommanderText, nextCommanderText);
+            if (nextSpans.length) curScene.commanderStyleSpans = nextSpans; else delete curScene.commanderStyleSpans;
+            curScene.commanderText = nextCommanderText;
             if (currentLoadedSnapshotIndex !== null) markLoadedSnapshotModified();
+            if (typeof updateCommanderFormattedOverlay === 'function') updateCommanderFormattedOverlay();
         }
     });
 
@@ -3443,6 +3765,7 @@ function updateDialogDisplay() {
         updateFormattedOverlay();
     }
     dialogInputPrevForRuns = elements.dialogInput.value;
+    if (typeof updateCommanderFormattedOverlay === 'function') updateCommanderFormattedOverlay();
 }
 
 // 添加对话
@@ -3471,12 +3794,18 @@ function addDialog() {
         runs = mergeAdjacentSameFormatRuns(
             clampFormatRunsForText(runs, text.length)
         ).filter(r => runHasEffect(r, gc, gs));
+        const mergedSpans = clampStyleSpans(
+            (prev.styleSpans || []).concat(currentScene.pendingStyleSpans || []),
+            text.length
+        );
         currentScene.dialogs[currentScene.currentDialogIndex] = {
             character: name,
             text: text,
-            formatRuns: runs
+            formatRuns: runs,
+            styleSpans: mergedSpans
         };
         delete currentScene.pendingFormatRuns;
+        delete currentScene.pendingStyleSpans;
         delete currentScene.pendingNextFormat;
     } else {
         const runs = mergeAdjacentSameFormatRuns(
@@ -3485,9 +3814,11 @@ function addDialog() {
         currentScene.dialogs.push({
             character: name,
             text: text,
-            formatRuns: runs
+            formatRuns: runs,
+            styleSpans: clampStyleSpans(currentScene.pendingStyleSpans || [], text.length)
         });
         delete currentScene.pendingFormatRuns;
+        delete currentScene.pendingStyleSpans;
         delete currentScene.pendingNextFormat;
         currentScene.currentDialogIndex = currentScene.dialogs.length - 1;
     }
@@ -3584,7 +3915,9 @@ function toggleCommanderDialog() {
         // 隐藏对话框：清空当前场景的指挥官文本
         elements.commanderDialog.style.display = 'none';
         currentScene.commanderText = '';
+        delete currentScene.commanderStyleSpans;
         elements.commanderText.value = '';
+        if (typeof updateCommanderFormattedOverlay === 'function') updateCommanderFormattedOverlay();
         // 根据模式存储独立的显示状态
         if (isMingMode) {
             currentScene.mingCommanderDialogVisible = false;
@@ -4139,6 +4472,8 @@ function applyCommanderFormatting() {
 
     // 更新按钮激活状态
     updateAlignButtons('commander', format.textAlign);
+    // 刷新指挥官格式化覆盖层（逐字样式覆盖存在时显示）
+    if (typeof updateCommanderFormattedOverlay === 'function') updateCommanderFormattedOverlay();
 }
 
 // ============ 选中文本格式相关函数 ============
@@ -4148,39 +4483,16 @@ function escapeHtml(str) {
     return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-// 根据 formatRuns 多段样式构建覆盖层 HTML（全局样式由 overlay 基底承担）
-function buildFormattedHTMLFromRuns(text, formatRuns) {
-    const gc = state.textFormatting.dialog.color;
-    const gs = state.textFormatting.dialog.fontSize;
-    const clamped = clampFormatRunsForText(formatRuns || [], text.length);
-    const sorted = clamped.filter((r, i) => runHasEffect(r, gc, gs) || isFormatBoundaryRun(r, clamped[i - 1], gc, gs));
-    if (!sorted.length) return escapeHtml(text);
-    let html = '';
-    let pos = 0;
-    for (let k = 0; k < sorted.length; k++) {
-        const r = sorted[k];
-        const rangeEnd = k + 1 < sorted.length ? sorted[k + 1].start : text.length;
-        if (pos < r.start) {
-            html += escapeHtml(text.substring(pos, r.start));
-        }
-        const segEnd = Math.min(rangeEnd, text.length);
-        if (r.start < segEnd) {
-            const styles = [];
-            if (r.color && !colorsEqual(r.color, gc)) styles.push(`color:${r.color}`);
-            if (r.fontSize && r.fontSize !== gs) styles.push(`font-size:${r.fontSize}px`);
-            const chunk = text.substring(r.start, segEnd);
-            if (styles.length) {
-                html += `<span style="${styles.join(';')}">${escapeHtml(chunk)}</span>`;
-            } else {
-                html += escapeHtml(chunk);
-            }
-        }
-        pos = segEnd;
-    }
-    if (pos < text.length) {
-        html += escapeHtml(text.substring(pos));
-    }
-    return html;
+// 根据 formatRuns（颜色/字号）+ styleSpans（加粗/斜体/下划线/删除线）构建覆盖层 HTML
+function buildFormattedHTMLFromRuns(text, formatRuns, styleSpans) {
+    const dialogFmt = state.textFormatting.dialog;
+    return buildStyledSpanHTML(text, {
+        globalColor: dialogFmt.color,
+        globalFontSize: dialogFmt.fontSize,
+        formatRuns: formatRuns || [],
+        styleSpans: styleSpans || [],
+        globalFlags: dialogFmt
+    });
 }
 
 // 更新格式化预览覆盖层
@@ -4205,7 +4517,7 @@ function applyTextEffects() {
         parts.push((s.x || 0) + 'px ' + (s.y || 0) + 'px ' + (s.blur || 0) + 'px ' + (s.color || '#000000'));
     }
     var val = parts.join(', ');
-    var ids = ['character-name', 'dialog-input', 'dialog-formatted-overlay', 'commander-text'];
+    var ids = ['character-name', 'dialog-input', 'dialog-formatted-overlay', 'commander-text', 'commander-formatted-overlay'];
     ids.forEach(function (id) {
         var el = document.getElementById(id);
         if (el) el.style.textShadow = val || 'none';
@@ -4221,8 +4533,10 @@ function updateFormattedOverlay() {
     const runsAll = getFormatRunsForOverlay();
     const clampedRuns = clampFormatRunsForText(runsAll, text.length);
     const effective = clampedRuns.filter((r, i) => runHasEffect(r, gc, gs) || isFormatBoundaryRun(r, clampedRuns[i - 1], gc, gs));
+    const spansAll = getStyleSpansForOverlay();
+    const hasStyleSpans = !!(spansAll && spansAll.length > 0);
 
-    if (effective.length > 0) {
+    if (effective.length > 0 || hasStyleSpans) {
         overlay.style.color = gc;
         overlay.style.fontSize = gs + 'px';
         overlay.style.fontWeight = state.textFormatting.dialog.bold ? 'bold' : state.textFormatting.dialog.fontWeight;
@@ -4232,7 +4546,7 @@ function updateFormattedOverlay() {
         overlay.style.lineHeight = getComputedStyle(elements.dialogInput).lineHeight;
         overlay.style.fontFamily = getComputedStyle(elements.dialogInput).fontFamily;
 
-        overlay.innerHTML = buildFormattedHTMLFromRuns(text, effective);
+        overlay.innerHTML = buildFormattedHTMLFromRuns(text, effective, spansAll);
         overlay.style.display = 'block';
 
         elements.dialogInput.style.color = 'transparent';
@@ -4425,7 +4739,7 @@ function _exportUseOverlay(text, formatRuns) {
         overlay.style.fontFamily = getComputedStyle(elements.dialogInput).fontFamily;
         _exportOverlayActive = true;
     }
-    overlay.innerHTML = buildFormattedHTMLFromRuns(text, formatRuns || []);
+    overlay.innerHTML = buildFormattedHTMLFromRuns(text, formatRuns || [], getStyleSpansForOverlay());
 }
 function _exportRestoreOverlay() {
     if (_exportOverlayActive) {

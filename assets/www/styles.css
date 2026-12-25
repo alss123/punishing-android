@@ -1018,6 +1018,24 @@ body:not(.ming-active) #preview-container.preview-mode-old #image-association-ol
     color: rgba(0, 0, 0, 0.35);
 }
 
+/* 指挥官对话格式化覆盖层（仅当指挥官文本存在逐字样式覆盖时显示） */
+.commander-formatted-overlay {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    box-sizing: border-box;
+    padding: 0.5rem;
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 2;
+    letter-spacing: 0.02em;
+    line-height: 1.4;
+}
+
 /* 对话区域 - 位于背景图内部底部 */
 .dialog-area {
     position: absolute;

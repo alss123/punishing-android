@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.20.0
+- 选中文字单独加粗/斜体/下划线/删除线（对话框）：新增 `styleSpans` 区间覆盖（与颜色/字号 formatRuns 独立），文本框选中文字后点「选中文字样式」B/I/U/S/清除
+- 指挥官对话框独立的选中文字样式：`scene.commanderStyleSpans` + `#commander-formatted-overlay` 覆盖层（含全局样式与逐字覆盖），B/I/U/S/清除按钮在左侧「指挥官设置」
+- `buildStyledSpanHTML` 统一按逐字符生成 HTML（对话框/指挥官共用，含 import 覆盖与字号颜色）
+- 文本编辑自动平移/裁剪 styleSpans；对话框/指挥官文本输入、addDialog、pushInputAsDialogIfNeeded、migrateAllProjectFormatRuns 已接入
+- 导出：`_exportUseOverlay` 带 styleSpans；export-decoration-fix 在指挥官覆盖层显示时跳过临时 div
+- 修复对话框文本底部「文本对齐」附近按钮布局（无变化）
+
 ## 1.19.0
 - 移除 ZIP 资源包导入功能：删除 `resource-pack.js` 与 index.html 引用（立绘/背景已内置，不再需要导入）
 - 底部导航移除多余的「导出」按钮（`bottom-export-bar.js` 只创建/挂载「全部导出」；右侧面板导出按钮保留）

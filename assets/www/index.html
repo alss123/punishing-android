@@ -247,6 +247,16 @@
                             </label>
                         </div>
                     </div>
+                    <div class="subsection">
+                        <label class="subsection-label">选中文字样式（先在文本框中选中文字）:</label>
+                        <div class="format-buttons" style="flex-wrap: wrap; gap: 6px;">
+                            <button type="button" class="format-btn" id="sel-cmd-bold" title="加粗选中文字">B</button>
+                            <button type="button" class="format-btn" id="sel-cmd-italic" title="斜体选中文字" style="font-style: italic;">I</button>
+                            <button type="button" class="format-btn" id="sel-cmd-underline" title="下划线选中文字" style="text-decoration: underline;">U</button>
+                            <button type="button" class="format-btn" id="sel-cmd-strike" title="删除线选中文字" style="text-decoration: line-through;">S</button>
+                            <button type="button" class="format-btn" id="sel-cmd-clear" title="清除选中文字的样式">清除</button>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- 鸣潮模式左侧面板中立挂载点（由 ming.js 动态注入飞讯按钮等） -->
@@ -320,6 +330,7 @@
                     <!-- 指挥官对话框 (z-index: 100) -->
                     <div id="commander-dialog" class="commander-dialog" style="display: none;">
                         <textarea id="commander-text" class="commander-text" placeholder="输入指挥官对话内容..."></textarea>
+                        <div id="commander-formatted-overlay" class="commander-formatted-overlay" style="display: none;"></div>
                     </div>
 
                     <!-- 对话区域 (z-index: 50) - 位于背景图内部底部 -->
@@ -523,6 +534,16 @@
                                 <input type="checkbox" id="dialog-strike-toggle">
                                 <span class="toggle-slider"></span>
                             </label>
+                        </div>
+                    </div>
+                    <div class="subsection">
+                        <label class="subsection-label">选中文字样式（先在文本框选中文字）:</label>
+                        <div class="format-buttons" style="flex-wrap: wrap; gap: 6px;">
+                            <button type="button" class="format-btn" id="sel-dlg-bold" title="加粗选中文字">B</button>
+                            <button type="button" class="format-btn" id="sel-dlg-italic" title="斜体选中文字" style="font-style: italic;">I</button>
+                            <button type="button" class="format-btn" id="sel-dlg-underline" title="下划线选中文字" style="text-decoration: underline;">U</button>
+                            <button type="button" class="format-btn" id="sel-dlg-strike" title="删除线选中文字" style="text-decoration: line-through;">S</button>
+                            <button type="button" class="format-btn" id="sel-dlg-clear" title="清除选中文字的样式">清除</button>
                         </div>
                     </div>
                     <div class="subsection">

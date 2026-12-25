@@ -34,6 +34,8 @@
             var ta = elements.commanderText;
             if (!dlg || !ta) return null;
             if (dlg.style.display === 'none') return null;
+            var siteOverlay = document.getElementById('commander-formatted-overlay');
+            if (siteOverlay && siteOverlay.style.display === 'block') return null;
             var text = ta.value || '';
             if (!text) return null;
             var cs = getComputedStyle(ta);
