@@ -1623,6 +1623,7 @@ function buildProjectPayload() {
         exportPngQuality: state.exportPngQuality,
         exportMp4Quality: state.exportMp4Quality,
         exportAllFormat: state.exportAllFormat,
+        exportAllFormatValid: true,
         zipExportEnabled: state.zipExportEnabled,
         zipBatchSize: state.zipBatchSize,
         leftPanelFolded: state.leftPanelFolded,
@@ -1692,7 +1693,12 @@ function applyImportedProject(data) {
     if (typeof data.exportQuality === 'number') state.exportQuality = data.exportQuality;
     if (typeof data.exportPngQuality === 'number') state.exportPngQuality = data.exportPngQuality;
     if (typeof data.exportMp4Quality === 'number') state.exportMp4Quality = data.exportMp4Quality;
-    if (data.exportAllFormat === 'png' || data.exportAllFormat === 'gif' || data.exportAllFormat === 'mp4') state.exportAllFormat = data.exportAllFormat;
+    // 旧版本里「全部导出格式」按钮其实不生效，持久化下来的值没有意义：旧数据一律回到 PNG
+    if (data.exportAllFormatValid === true && (data.exportAllFormat === 'png' || data.exportAllFormat === 'gif' || data.exportAllFormat === 'mp4')) {
+        state.exportAllFormat = data.exportAllFormat;
+    } else {
+        state.exportAllFormat = 'png';
+    }
     if (typeof data.zipExportEnabled === 'boolean') state.zipExportEnabled = data.zipExportEnabled;
     if (typeof data.zipBatchSize === 'number') state.zipBatchSize = data.zipBatchSize;
     if (typeof data.leftPanelFolded === 'boolean') state.leftPanelFolded = data.leftPanelFolded;

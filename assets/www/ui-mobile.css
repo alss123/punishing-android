@@ -69,3 +69,10 @@ button, .btn, .file-btn, .format-btn, .align-btn, input, select, textarea, label
     display: inline-block;
     margin-top: 12px;
 }
+
+/* 面板宽 240 后折叠按钮跟到面板边缘（原 220 会压住面板内容/标题） */
+#fold-left { left: 240px; }
+#fold-right { right: 240px; }
+
+/* 欢迎页：声明下方的「使用帮助」按钮居中 */
+.intro-content { text-align: center; }

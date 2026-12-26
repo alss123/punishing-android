@@ -919,7 +919,6 @@ body:not(.ming-active) #preview-container.preview-mode-old #image-association-ol
     left: 0;
     width: 100%;
     height: 100%;
-    background-image: url('backgrounds/UI2.png');
     background-size: cover;
     z-index: 5;
     pointer-events: none;
