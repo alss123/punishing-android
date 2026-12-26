@@ -1,0 +1,63 @@
+/* 移动端适配：只调间距/触控尺寸/滚动，不改视觉风格（配色、字重、圆角等沿用 styles.css） */
+html, body {
+    -webkit-tap-highlight-color: transparent;
+}
+button, .btn, .file-btn, .format-btn, .align-btn, input, select, textarea, label, .toggle-switch, .image-grid-item {
+    touch-action: manipulation;
+}
+.panel-content {
+    -webkit-overflow-scrolling: touch;
+}
+
+/* 面板与分区更紧凑，给横屏低高度留空间 */
+.side-panel {
+    width: 240px;
+    min-width: 240px;
+}
+.panel-content {
+    padding: 8px 8px 14px;
+}
+.section {
+    margin-bottom: 10px;
+}
+.section-title {
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    font-size: 13px;
+}
+.subsection {
+    margin-bottom: 8px;
+}
+.preview-area {
+    padding: 10px;
+}
+
+/* 触控目标放大 */
+@media (pointer: coarse) {
+    .btn, .file-btn {
+        min-height: 36px;
+        padding: 8px 10px;
+        font-size: 13px;
+    }
+    .format-btn, .align-btn {
+        min-height: 32px;
+        min-width: 32px;
+    }
+    .toggle-row {
+        min-height: 30px;
+    }
+    input[type="color"].color-input-compact {
+        height: 30px;
+    }
+    .slider {
+        height: 28px;
+    }
+    .image-grid {
+        gap: 6px;
+    }
+    .fold-btn {
+        width: 28px;
+        height: 48px;
+        font-size: 14px;
+    }
+}

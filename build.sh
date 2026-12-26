@@ -38,7 +38,7 @@ print('sizes', len(out))
 PY
 
 aapt package -f -M AndroidManifest.xml -S res -A assets -I "$AJ23" -F app-unsigned.apk -0 webp -0 mp4 \
-  --min-sdk-version 26 --target-sdk-version 34 --version-code 22 --version-name 2.0
+  --min-sdk-version 26 --target-sdk-version 34 --version-code 26 --version-name 2.0
 (cd dex && zip -q -j ../app-unsigned.apk classes.dex)
 zipalign -f 4 app-unsigned.apk app-aligned.apk
 if [ ! -f "$KEYSTORE" ]; then

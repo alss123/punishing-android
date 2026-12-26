@@ -6,28 +6,19 @@
     <script src="builtin-gallery.js" defer></script>
     <script src="export-decoration-fix.js" defer></script>
     <script src="merge-export.js" defer></script>
+    <script src="ui-clean.js" defer></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=1280, user-scalable=yes">
     <title>战双帕弥什剧情二创网站</title>
     <link rel="stylesheet" href="styles.css">
-    <!-- 鸣潮模式独立样式（核心共享 + 模式独立 + 轻量通信） -->
-    <link rel="stylesheet" href="ming-mode/ming.css?v=20260930b">
     <!-- 新手教程手册 / 剧本自动化 / 分镜编辑 附加样式 -->
     <link rel="stylesheet" href="extras.css?v=20260930">
+    <link rel="stylesheet" href="ui-mobile.css">
 <script src="vendor/html2canvas.min.js?v=20260823" defer></script>
 	<script src="vendor/gif.js?v=20260823" defer></script>
 	<script src="vendor/jszip.min.js?v=20260823" defer></script>
 	<script src="js/toast.js?v=20260823" defer></script>
 	<script src="js/db.js?v=20260823" defer></script>
-	<style>
-		/* 战双专属输入区域和鸣潮专属输入区域的显示/隐藏控制 */
-		body.ming-active .zhan-only-input {
-			display: none !important;
-		}
-		body:not(.ming-active) .ming-only-input {
-			display: none !important;
-		}
-	</style>
 	</head>
 <body>
     <!-- 整页滚动容器 -->
@@ -36,7 +27,7 @@
         <section id="intro-page" class="scroll-page">
             <!-- 黑色半透明浮层，通过伪元素实现 -->
             <div class="intro-overlay"></div>
-            <!-- 滑动容器：包含战双/鸣潮两个欢迎页 -->
+            <!-- 欢迎页 -->
             <div id="intro-slider" class="intro-slider">
                 <!-- 战双欢迎页面 -->
                 <div id="intro-zhan" class="intro-slide intro-slide-active" data-mode="zhan">
@@ -46,16 +37,7 @@
                         </h1>
                         <p class="subtitle">B站比翼苍穹制作</p>
                     </div>
-                    <!-- 右侧引导箭头（仅在战双页面显示） -->
-                    <div id="arrow-right" class="slide-arrow slide-arrow-right" title="右滑进入鸣潮">
-                        <span class="arrow" aria-hidden="true">
-                            <span class="arrow-top"></span>
-                            <span class="arrow-bottom"></span>
-                        </span>
-                        <span class="arrow-label">鸣潮</span>
-                    </div>
                 </div>
-                <!-- 鸣潮欢迎页面（由 ming-mode/ming.js 动态注入，避免全局污染） -->
             </div>
             <!-- 向下滑动指引 -->
             <div class="scroll-indicator">
@@ -74,9 +56,6 @@
                 <!-- 新手教程手册入口（内容由 tutorial.js 动态构建） -->
                 <button id="help-open-btn" class="help-open-btn" title="打开新手教程与使用手册">❓ 使用帮助</button>
             </div>
-
-            <!-- 鸣潮模式中立挂载点（由 ming.js 动态注入模式导航栏等） -->
-            <div id="ming-mode-root"></div>
 
             <!-- 原有的 app 容器 -->
             <div id="app">
@@ -196,7 +175,6 @@
                     <button id="export-log-btn-left" class="btn btn-log" title="导出操作日志，便于排查问题">📋 导出日志</button>
                 </div>
 
-                <!-- 剧本模式（实验）（战双由 script-automation.js 构建，鸣潮由 ming-script-automation.js 接管，两模式均显示） -->
                 <div class="section">
                     <button id="script-open-btn" class="btn btn-script" title="粘贴剧本文本，自动生成全部画面（实验功能）">🎬 剧本模式（实验）</button>
                     <!-- 从分镜编辑跳到编辑区查看效果时出现，点击回到分镜编辑（由 script-automation.js 控制显隐） -->
@@ -261,9 +239,6 @@
                     </div>
                 </div>
 
-                <!-- 鸣潮模式左侧面板中立挂载点（由 ming.js 动态注入飞讯按钮等） -->
-                <div id="ming-left-slot"></div>
-
                 <!-- 导出按钮组 -->
                     <div class="section button-group">
                     <button id="export-btn-left" class="btn btn-success">导出画面</button>
@@ -295,17 +270,11 @@
         <!-- 中间预览区域 -->
         <div id="preview-area" class="preview-area">
             <div class="preview-wrapper">
-                <!-- 飞讯图片关联区域（由 ming-mode/ming.js 动态注入） -->
                 <div id="preview-container" class="preview-container preview-mode-new">
                     <!-- 背景层 (z-index: 1) -->
                     <div id="preview-background" class="preview-background">
                         <!-- 视频：仅当背景为视频时使用 -->
                         <video id="background-video" class="background-video" muted playsinline style="display:none;"></video>
-                    </div>
-
-                    <!-- 鸣潮剧情模式：mc UI 全屏图片关联层（始终显示 mc UI.png，z-index 高于背景，不被选中/导入的背景遮盖） -->
-                    <div id="image-association-ming-ui" class="image-association image-association-ming-ui" style="position: absolute; top: 0px; right: 30px; z-index: 10; width: 210px; height: 40px; background-color: rgba(0, 0, 0, 0); border: 0px solid #fff; border-radius: 5px; display: flex; align-items: center; justify-content: center;">
-                        <img src="backgrounds/mc UI.png" alt="图片关联" class="association-image" style="max-width: 220%; max-height: 220%; object-fit: contain;">
                     </div>
 
                     <!-- 战双旧版：右上角UI图标 -->
@@ -350,8 +319,6 @@
                             <div id="dialog-formatted-overlay" class="dialog-formatted-overlay ui-layer-new" style="display:none;"></div>
                         </div>
                     </div>
-                    <!-- 鸣潮模式预览区中立挂载点（由 ming.js 动态注入飞讯容器等） -->
-                    <div id="ming-preview-slot"></div>
                 </div>
                 <!-- 视频背景进度条（仅当背景为视频时显示） -->
                 <div id="video-progress-bar" class="video-progress-bar" style="display:none;">
@@ -404,9 +371,6 @@
                         </div>
                     </div>
                 </div>
-
-            <!-- 鸣潮模式右侧面板中立挂载点（由 ming.js 动态注入飞讯按钮等） -->
-                <div id="ming-right-slot"></div>
 
             <!-- 更多设置 -->
             <div class="section" id="more-settings-section">
@@ -801,7 +765,6 @@
             </div>
 	        </div>
 
-        <!-- 底栏导出：格式选择弹窗（逻辑见 bottom-export-bar.js；若此 DOM 缺失该脚本会自行补建） -->
         <div id="beb-format-modal" class="modal" style="display:none;">
             <div class="modal-content beb-modal-content">
                 <span class="beb-modal-close" id="beb-modal-close" title="关闭">×</span>
@@ -838,25 +801,15 @@
         <!-- 分镜编辑弹窗（内容由 script-automation.js 动态构建） -->
         <div id="storyboard-modal" class="modal" style="display:none;"></div>
 
-        <!-- 鸣潮剧本弹窗（剧情/飞讯，内容由 ming-script-automation.js 动态构建） -->
-        <div id="ming-script-modal" class="modal" style="display:none;"></div>
-
-        <!-- 飞讯分镜弹窗（内容由 ming-script-automation.js 动态构建） -->
-        <div id="feixun-storyboard-modal" class="modal" style="display:none;"></div>
-
 	        
 	        </div> <!-- 关闭 app -->
 	    </section> <!-- 关闭 app-page -->
 	    </div> <!-- 关闭 full-page-scroll -->
 
     <script src="script.js?v=20261005"></script>
-    <!-- 鸣潮模式独立模块（IIFE 封装，核心共享 + 模式独立 + 轻量通信；defer 非阻塞） -->
-    <script src="ming-mode/ming.js?v=20260930b" defer></script>
-    <!-- 底部「导出 / 全部导出」格式选择（defer，在 ming.js 之后加载以接管动态注入的导航栏） -->
-    <script src="bottom-export-bar.js?v=20260929" defer></script>
     <!-- 部署信息 / 更新角标 / 网格缩略图加载 -->
     <script src="progressive-img.js?v=20260822"></script>
-    <!-- 教程手册 / 剧本自动化（战双+鸣潮）：首次点击对应入口时按需加载（懒加载，减轻首屏） -->
+    <!-- 教程手册 / 剧本自动化：首次点击对应入口时按需加载（懒加载，减轻首屏） -->
     <script>
     (function () {
         'use strict';
@@ -880,9 +833,7 @@
         if (scriptBtn) scriptBtn.addEventListener('click', function () {
             if (window.__scriptModsLoaded) return;
             window.__scriptModsLoaded = true;
-            load('script-automation.js?v=' + V).then(function () {
-                return load('ming-script-automation.js?v=' + V);
-            }).then(function () { scriptBtn.click(); });
+            load('script-automation.js?v=' + V).then(function () { scriptBtn.click(); });
         });
     })();
     </script>
