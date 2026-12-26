@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.2（修订2，未推送 GitHub）
+- 增加 PNG 导出：
+  - 「全部导出格式」新增「PNG图片」按钮（PNG图片 / GIF分片 / MP4视频(合) 三选一，之前 GIF/MP4 按钮其实没生效）
+  - 导出按钮组新增「导出PNG图片」按钮，始终导出当前画面 PNG（不受打字机动画影响，动画开启时「导出画面」导的是 GIF）
+  - 全部导出按所选格式走 performFilteredExport；PNG 走 exportMultipleAsPng（每幕一张 1920x1080 PNG）
+- 排查并修复“字体偶尔异常”：
+  - 编辑文本时插入/替换/删除会丢弃/截断后续的样式（formatRuns 分界缺失）→ 补回 range.end 处的原样式恢复 run
+  - migrateAllProjectFormatRuns 会误删「全局样式分界 run」→ 改用 filterFormatRunsForStorage
+  - 导入旧工程/旧草稿缺 fontSize/fontWeight/color 等字段 → 统一 normalizeTextFormattingFields 规范化（避免 undefinedpx / 字重残留）
+  - 安卓点按钮时选区可能被收起 → 记住最近一次非空选区作兜底（对话框 + 指挥官）
+
 ## 2.2（修订）
 - 修复真正原因：调大「文本大小」(A+/A-) 时「接下来的文本大小」仍停在旧值(16)，之后输入的文字被写入旧字号 run，覆盖层按 16px 渲染而输入框按 18px 渲染 → 选区/光标错位。现在改全局字号时，若「接下来的文本大小」原本跟随全局则一起更新，并把与旧全局一致的 run 同步成新字号（颜色同理）
 - 载入旧草稿/工程时自动修正历史遗留的旧字号 run（归一为全局字号），已保存的对话也会恢复对齐

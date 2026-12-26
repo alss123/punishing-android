@@ -175,6 +175,39 @@ function adjustStyleSpansAfterTextEdit(spans, oldText, newText) {
     return styleSpansFromMaps(newLen, styleMapsFromSpans(newLen, out));
 }
 
+// 记住对话框 / 指挥官最近一次非空选区：安卓上点按钮时选区可能被收起，用最近选区兜底
+let _lastDialogSelection = null;
+let _lastCommanderSelection = null;
+function rememberTextSelection(kind) {
+    const ta = kind === 'cmd' ? elements.commanderText : elements.dialogInput;
+    if (!ta) return;
+    const s = ta.selectionStart, e = ta.selectionEnd;
+    if (typeof s !== 'number' || typeof e !== 'number' || s === e) return;
+    const len = (ta.value || '').length;
+    const from = Math.max(0, Math.min(len, Math.min(s, e)));
+    const to = Math.max(0, Math.min(len, Math.max(s, e)));
+    if (to <= from) return;
+    if (kind === 'cmd') _lastCommanderSelection = { start: from, end: to };
+    else _lastDialogSelection = { start: from, end: to };
+}
+function getTextSelectionRange(kind) {
+    const ta = kind === 'cmd' ? elements.commanderText : elements.dialogInput;
+    if (!ta) return null;
+    const text = ta.value || '';
+    const s = ta.selectionStart, e = ta.selectionEnd;
+    if (typeof s === 'number' && typeof e === 'number' && s !== e) {
+        const from = Math.max(0, Math.min(text.length, Math.min(s, e)));
+        const to = Math.max(0, Math.min(text.length, Math.max(s, e)));
+        if (to > from) return { start: from, end: to };
+    }
+    const last = kind === 'cmd' ? _lastCommanderSelection : _lastDialogSelection;
+    if (last && last.start < last.end && last.end <= text.length) return { start: last.start, end: last.end };
+    return null;
+}
+function clearRememberedTextSelection(kind) {
+    if (kind === 'cmd') _lastCommanderSelection = null; else _lastDialogSelection = null;
+}
+
 /** 按逐字符计算出的 颜色/字号/加粗/斜体/下划线/删除线 构建 HTML（对话框与指挥官共用） */
 function buildStyledSpanHTML(text, opts) {
     const len = text.length;
@@ -396,13 +429,24 @@ function applyIncomingTextNextFormat(oldText, newText) {
     const nextOn = !colorsEqual(nc, gc) || ns !== gs;
 
     let runs = [...getFormatRunsForOverlay()];
+    // 编辑区间内的旧 run 丢弃，区间外的保留（位置已由 syncFormatRunsOnTextChange 随文本位移）
     runs = runs.filter(r => r.start < range.start || r.start >= range.end);
+    // 计算编辑区间“结束处”原本生效的样式，插入/替换完成后要在 range.end 恢复它，
+    // 否则新样式/全局样式会一路扩散，把后半段原本的样式截掉（表现为字体/颜色“偶尔”乱掉）
+    let afterColor = gc, afterSize = gs;
+    runs.forEach(function (r) {
+        if (r.start <= range.end) {
+            if (r.color) afterColor = r.color;
+            if (r.fontSize) afterSize = r.fontSize;
+        }
+    });
     if (nextOn) {
         runs.push({ start: range.start, color: nc, fontSize: ns });
     } else {
         // 全局样式作为分界 run，切断之前段的样式扩散
         runs.push({ start: range.start, color: gc, fontSize: gs });
     }
+    runs.push({ start: range.end, color: afterColor, fontSize: afterSize });
     runs = mergeAdjacentSameFormatRuns(clampFormatRunsForText(runs, newText.length));
     syncFormatRunsToStorage(runs);
 }
@@ -612,9 +656,8 @@ function migrateAllProjectFormatRuns() {
             scene.dialogs.forEach((d) => {
                 migrateDialogFormatFields(d);
                 if (d.text != null && d.formatRuns) {
-                    d.formatRuns = mergeAdjacentSameFormatRuns(
-                        clampFormatRunsForText(d.formatRuns, d.text.length)
-                    ).filter(r => runHasEffect(r, gc, gs));
+                    // 与存储一致：保留有实际效果的 run 以及紧随其后的全局样式分界 run（否则编辑/改设置后后半段样式会被吞掉）
+                    d.formatRuns = filterFormatRunsForStorage(d.formatRuns, d.text.length, gc, gs);
                 }
                 if (d.text != null && d.styleSpans && d.styleSpans.length) {
                     const clamped = clampStyleSpans(d.styleSpans, d.text.length);
@@ -719,7 +762,7 @@ const state = {
     // MP4质量设置（1-10，越高越好）
     exportMp4Quality: 5,
     // 全部导出格式设置（'gif' | 'mp4'）
-    exportAllFormat: 'gif',
+    exportAllFormat: 'png',
     // ZIP压缩打包设置
     zipExportEnabled: false,
     zipBatchSize: 10,
@@ -876,6 +919,7 @@ const elements = {
     moreSettingsSection: document.getElementById('more-settings-section'),
     moreSettingsContent: document.getElementById('more-settings-content'),
     moreSettingsArrow: document.getElementById('more-settings-arrow'),
+    exportAllFormatPngBtn: document.getElementById('export-all-format-png'),
     exportAllFormatGifBtn: document.getElementById('export-all-format-gif'),
     exportAllFormatMp4Btn: document.getElementById('export-all-format-mp4'),
     // ZIP压缩打包相关
@@ -984,6 +1028,7 @@ const elements = {
     exportGifFastBtnLeft: document.getElementById('export-gif-fast-btn-left'),
     exportMp4BtnLeft: document.getElementById('export-mp4-btn-left'),
     exportBtnRight: document.getElementById('export-btn-right'),
+    exportPngBtnRight: document.getElementById('export-png-btn-right'),
     exportAllBtnRight: document.getElementById('export-all-btn-right'),
     exportGifBtnRight: document.getElementById('export-gif-btn-right'),
     exportGifFastBtnRight: document.getElementById('export-gif-fast-btn-right'),
@@ -1410,6 +1455,28 @@ function initFeatureSearch() {
 }
 
 // 导入 JSON 后刷新界面（不重置 setupEventListeners）
+// 规范化 textFormatting 各字段（老工程/老草稿缺字段时会导致 字体大小=undefinedpx、字重残留等偶尔异常）
+function normalizeTextFormattingFields() {
+    if (!state.textFormatting) return false;
+    let changed = false;
+    ['dialog', 'commander'].forEach(function (kind) {
+        const f = state.textFormatting[kind];
+        if (!f || typeof f !== 'object') return;
+        const defSize = kind === 'dialog' ? 16 : 14;
+        const defColor = kind === 'dialog' ? '#ffffff' : '#000000';
+        if (typeof f.fontSize !== 'number' || !isFinite(f.fontSize) || f.fontSize <= 0) { f.fontSize = defSize; changed = true; }
+        if (typeof f.color !== 'string' || !f.color) { f.color = defColor; changed = true; }
+        if (typeof f.fontWeight !== 'number' || !isFinite(f.fontWeight)) { f.fontWeight = 400; changed = true; }
+        if (typeof f.textAlign !== 'string' || !f.textAlign) { f.textAlign = 'left'; changed = true; }
+        ['italic', 'bold', 'underline', 'strike'].forEach(function (k) {
+            if (typeof f[k] !== 'boolean') { f[k] = false; changed = true; }
+        });
+    });
+    if (typeof state.selectionFormatSize !== 'number' || !isFinite(state.selectionFormatSize)) { state.selectionFormatSize = 16; changed = true; }
+    if (typeof state.selectionFormatColor !== 'string' || !state.selectionFormatColor) { state.selectionFormatColor = '#ffffff'; changed = true; }
+    return changed;
+}
+
 // 加载旧草稿/工程时修复历史遗留的字号 run：如果「接下来的文本大小」与全局字号不一致，
 // 说明之前被旧版本写入过旧字号（会导致覆盖层字比输入框小、选区错位），统一归到全局字号。
 function normalizeStaleDialogRuns() {
@@ -1436,7 +1503,14 @@ function normalizeStaleDialogRuns() {
 }
 
 function refreshUIFromState() {
+    normalizeTextFormattingFields();
     normalizeStaleDialogRuns();
+    (function () {
+        const fmt = state.exportAllFormat === 'gif' || state.exportAllFormat === 'mp4' ? state.exportAllFormat : 'png';
+        [[elements.exportAllFormatPngBtn, 'png'], [elements.exportAllFormatGifBtn, 'gif'], [elements.exportAllFormatMp4Btn, 'mp4']].forEach(function (pair) {
+            if (pair[0]) pair[0].classList.toggle('active', pair[1] === fmt);
+        });
+    })();
     renderBackgroundList();
     renderCharacterList();
     updateCharacterListSelection();
@@ -1608,12 +1682,7 @@ function applyImportedProject(data) {
     if (state.textFormatting) {
         if (!state.textFormatting.dialog) state.textFormatting.dialog = { color: '#ffffff', fontSize: 16, fontWeight: 400, textAlign: 'left', italic: false };
         if (!state.textFormatting.commander) state.textFormatting.commander = { color: '#000000', fontSize: 14, fontWeight: 400, textAlign: 'left', italic: false };
-        ['italic', 'bold', 'underline', 'strike'].forEach(function (k) {
-            if (typeof state.textFormatting.dialog[k] !== 'boolean') state.textFormatting.dialog[k] = false;
-            if (typeof state.textFormatting.commander[k] !== 'boolean') state.textFormatting.commander[k] = false;
-        });
-        if (!state.textFormatting.commander.fontSize) state.textFormatting.commander.fontSize = 14;
-        if (!state.textFormatting.commander.color) state.textFormatting.commander.color = '#000000';
+        normalizeTextFormattingFields();
     }
     if (typeof data.selectionFormatColor === 'string') state.selectionFormatColor = data.selectionFormatColor;
     if (typeof data.selectionFormatSize === 'number') state.selectionFormatSize = data.selectionFormatSize;
@@ -1623,7 +1692,7 @@ function applyImportedProject(data) {
     if (typeof data.exportQuality === 'number') state.exportQuality = data.exportQuality;
     if (typeof data.exportPngQuality === 'number') state.exportPngQuality = data.exportPngQuality;
     if (typeof data.exportMp4Quality === 'number') state.exportMp4Quality = data.exportMp4Quality;
-    if (data.exportAllFormat === 'gif' || data.exportAllFormat === 'mp4') state.exportAllFormat = data.exportAllFormat;
+    if (data.exportAllFormat === 'png' || data.exportAllFormat === 'gif' || data.exportAllFormat === 'mp4') state.exportAllFormat = data.exportAllFormat;
     if (typeof data.zipExportEnabled === 'boolean') state.zipExportEnabled = data.zipExportEnabled;
     if (typeof data.zipBatchSize === 'number') state.zipBatchSize = data.zipBatchSize;
     if (typeof data.leftPanelFolded === 'boolean') state.leftPanelFolded = data.leftPanelFolded;
@@ -1984,14 +2053,13 @@ const oldColor = state.textFormatting.dialog.color;
     function applyDialogSelectionStyle(flag, clear) {
         const ta = elements.dialogInput;
         if (!ta) return;
-        const s = ta.selectionStart, e = ta.selectionEnd;
-        if (typeof s !== 'number' || typeof e !== 'number' || s === e) {
+        const rng = getTextSelectionRange('dialog');
+        if (!rng) {
             showToast('请先在对话框中选中要设置的文字', 'warn');
             return;
         }
         const text = ta.value || '';
-        const from = Math.max(0, Math.min(s, e));
-        const to = Math.min(text.length, Math.max(s, e));
+        const from = rng.start, to = rng.end;
         if (to <= from) { showToast('请先在对话框中选中要设置的文字', 'warn'); return; }
         const cur = getStyleSpansForOverlay();
         const next = clear
@@ -2011,14 +2079,13 @@ const oldColor = state.textFormatting.dialog.color;
     function applyDialogSelectionColor(color) {
         const ta = elements.dialogInput;
         if (!ta) return;
-        const s = ta.selectionStart, e = ta.selectionEnd;
-        if (typeof s !== 'number' || typeof e !== 'number' || s === e) {
+        const rng = getTextSelectionRange('dialog');
+        if (!rng) {
             showToast('请先在对话框中选中要染色的文字', 'warn');
             return;
         }
         const text = ta.value || '';
-        const from = Math.max(0, Math.min(s, e));
-        const to = Math.min(text.length, Math.max(s, e));
+        const from = rng.start, to = rng.end;
         if (to <= from) { showToast('请先在对话框中选中要染色的文字', 'warn'); return; }
         const next = setColorOnRange(text.length, getStyleSpansForOverlay(), from, to, color);
         syncStyleSpansToStorage(next);
@@ -2033,15 +2100,14 @@ const oldColor = state.textFormatting.dialog.color;
     function applyCommanderSelectionStyle(flag, clear) {
         const ta = elements.commanderText;
         if (!ta) return;
-        const s = ta.selectionStart, e = ta.selectionEnd;
-        if (typeof s !== 'number' || typeof e !== 'number' || s === e) {
+        const rng = getTextSelectionRange('cmd');
+        if (!rng) {
             showToast('请先在指挥官对话框中选中要设置的文字', 'warn');
             return;
         }
         if (state.scenes.length === 0) { showToast('还没有场景', 'warn'); return; }
         const text = ta.value || '';
-        const from = Math.max(0, Math.min(s, e));
-        const to = Math.min(text.length, Math.max(s, e));
+        const from = rng.start, to = rng.end;
         if (to <= from) { showToast('请先在指挥官对话框中选中要设置的文字', 'warn'); return; }
         const cur = getCommanderStyleSpans();
         const next = clear
@@ -2061,15 +2127,14 @@ const oldColor = state.textFormatting.dialog.color;
     function applyCommanderSelectionColor(color) {
         const ta = elements.commanderText;
         if (!ta) return;
-        const s = ta.selectionStart, e = ta.selectionEnd;
-        if (typeof s !== 'number' || typeof e !== 'number' || s === e) {
+        const rng = getTextSelectionRange('cmd');
+        if (!rng) {
             showToast('请先在指挥官对话框中选中要染色的文字', 'warn');
             return;
         }
         if (state.scenes.length === 0) { showToast('还没有场景', 'warn'); return; }
         const text = ta.value || '';
-        const from = Math.max(0, Math.min(s, e));
-        const to = Math.min(text.length, Math.max(s, e));
+        const from = rng.start, to = rng.end;
         if (to <= from) { showToast('请先在指挥官对话框中选中要染色的文字', 'warn'); return; }
         const next = setColorOnRange(text.length, getCommanderStyleSpans(), from, to, color);
         setCommanderStyleSpans(next);
@@ -2122,6 +2187,9 @@ const oldColor = state.textFormatting.dialog.color;
 // 导出按钮
 elements.exportBtnLeft.addEventListener('click', exportScene);
 elements.exportBtnRight.addEventListener('click', exportScene);
+    if (elements.exportPngBtnRight) {
+        elements.exportPngBtnRight.addEventListener('click', () => exportCanvas());
+    }
 // 全部导出按钮的事件在 initializeExportPreview 中设置，这里不再绑定
 elements.exportGifBtnLeft.addEventListener('click', () => exportGIF());
     elements.exportGifBtnRight.addEventListener('click', () => exportGIF());
@@ -2197,26 +2265,23 @@ elements.exportGifBtnLeft.addEventListener('click', () => exportGIF());
         }
     }
 
-    // 全部导出格式切换
+    // 全部导出格式切换（PNG / GIF / MP4 三选一）
+    function setExportAllFormat(fmt) {
+        state.exportAllFormat = fmt;
+        [[elements.exportAllFormatPngBtn, 'png'], [elements.exportAllFormatGifBtn, 'gif'], [elements.exportAllFormatMp4Btn, 'mp4']].forEach(function (pair) {
+            if (pair[0]) pair[0].classList.toggle('active', pair[1] === fmt);
+        });
+    }
+    if (elements.exportAllFormatPngBtn) {
+        elements.exportAllFormatPngBtn.addEventListener('click', () => setExportAllFormat('png'));
+    }
     if (elements.exportAllFormatGifBtn) {
-        elements.exportAllFormatGifBtn.addEventListener('click', () => {
-            state.exportAllFormat = 'gif';
-            elements.exportAllFormatGifBtn.classList.add('active');
-            if (elements.exportAllFormatMp4Btn) {
-                elements.exportAllFormatMp4Btn.classList.remove('active');
-            }
-        });
+        elements.exportAllFormatGifBtn.addEventListener('click', () => setExportAllFormat('gif'));
     }
-
     if (elements.exportAllFormatMp4Btn) {
-        elements.exportAllFormatMp4Btn.addEventListener('click', () => {
-            state.exportAllFormat = 'mp4';
-            elements.exportAllFormatMp4Btn.classList.add('active');
-            if (elements.exportAllFormatGifBtn) {
-                elements.exportAllFormatGifBtn.classList.remove('active');
-            }
-        });
+        elements.exportAllFormatMp4Btn.addEventListener('click', () => setExportAllFormat('mp4'));
     }
+    setExportAllFormat(state.exportAllFormat === 'gif' || state.exportAllFormat === 'mp4' ? state.exportAllFormat : 'png');
     
     // 对话框输入
     elements.dialogInput.addEventListener('keydown', (e) => {
@@ -2234,9 +2299,24 @@ elements.exportGifBtnLeft.addEventListener('click', () => exportGIF());
         syncFormatRunsOnTextChange(prev, val);
         applyIncomingTextNextFormat(prev, val);
         syncStyleSpansOnTextChange(prev, val);
+        clearRememberedTextSelection('dialog');
         dialogInputPrevForRuns = val;
         updateFormattedOverlay();
         if (currentLoadedSnapshotIndex !== null) markLoadedSnapshotModified();
+    });
+
+    // 记录选区（安卓上点按钮时选区可能被收起，用最近一次非空选区兜底）
+    ['select', 'keyup', 'mouseup', 'touchend', 'focus'].forEach(function (evt) {
+        elements.dialogInput.addEventListener(evt, function () { rememberTextSelection('dialog'); });
+        if (elements.commanderText) {
+            elements.commanderText.addEventListener(evt, function () { rememberTextSelection('cmd'); });
+        }
+    });
+    document.addEventListener('selectionchange', function () {
+        try {
+            if (document.activeElement === elements.dialogInput) rememberTextSelection('dialog');
+            else if (elements.commanderText && document.activeElement === elements.commanderText) rememberTextSelection('cmd');
+        } catch (e) { /* ignore */ }
     });
 
     // 同步textarea滚动到覆盖层
@@ -2277,6 +2357,7 @@ elements.exportGifBtnLeft.addEventListener('click', () => exportGIF());
             const nextSpans = adjustStyleSpansAfterTextEdit(curScene.commanderStyleSpans || [], prevCommanderText, nextCommanderText);
             if (nextSpans.length) curScene.commanderStyleSpans = nextSpans; else delete curScene.commanderStyleSpans;
             curScene.commanderText = nextCommanderText;
+            clearRememberedTextSelection('cmd');
             if (currentLoadedSnapshotIndex !== null) markLoadedSnapshotModified();
             if (typeof updateCommanderFormattedOverlay === 'function') updateCommanderFormattedOverlay();
         }
@@ -3886,6 +3967,8 @@ function updateDialogDisplay() {
         updateFormattedOverlay();
     }
     dialogInputPrevForRuns = elements.dialogInput.value;
+    clearRememberedTextSelection('dialog');
+    clearRememberedTextSelection('cmd');
     if (typeof updateCommanderFormattedOverlay === 'function') updateCommanderFormattedOverlay();
 }
 
@@ -7466,10 +7549,11 @@ function performFilteredExport() {
     // 底栏「全部导出」按钮会通过 window.__bebAllFormat 指定格式（用完即清，旧按钮行为不变）
     var _bebAllFormat = window.__bebAllFormat;
     window.__bebAllFormat = null;
+    const _selFmt = state.exportAllFormat;
     const exportFormat =
         (_bebAllFormat === 'png' || _bebAllFormat === 'gif' || _bebAllFormat === 'mp4')
             ? _bebAllFormat
-            : (state.animationEnabled ? 'gif' : 'png');
+            : ((_selFmt === 'png' || _selFmt === 'gif' || _selFmt === 'mp4') ? _selFmt : (state.animationEnabled ? 'gif' : 'png'));
 
     // 仅当格式来自底栏「全部导出」时，GIF/MP4 走逐幕串行导出（复用成熟单幕 exportGIF/exportMP4，
     // 避开预览弹窗旧 MP4 分支的黑屏问题）；旧按钮（_bebAllFormat 为空）行为与改动前完全一致
