@@ -61,3 +61,11 @@ button, .btn, .file-btn, .format-btn, .align-btn, input, select, textarea, label
         font-size: 14px;
     }
 }
+
+/* 欢迎页里的使用帮助按钮（不再绝对定位） */
+.help-open-btn.intro-help-btn {
+    position: static;
+    transform: none;
+    display: inline-block;
+    margin-top: 12px;
+}

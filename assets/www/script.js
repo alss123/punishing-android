@@ -4544,6 +4544,38 @@ function escapeHtml(str) {
     return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
+// 让覆盖层的文字度量与 textarea 完全一致（字体/字号/字重/行高/字距/换行/位置尺寸）
+function syncDialogOverlayMetrics(overlay, ta) {
+    if (!overlay || !ta) return;
+    try {
+        const cs = getComputedStyle(ta);
+        overlay.style.fontFamily = cs.fontFamily;
+        overlay.style.fontSize = cs.fontSize;
+        overlay.style.fontWeight = cs.fontWeight;
+        overlay.style.fontStyle = cs.fontStyle;
+        overlay.style.lineHeight = cs.lineHeight;
+        overlay.style.letterSpacing = cs.letterSpacing;
+        overlay.style.wordSpacing = cs.wordSpacing;
+        overlay.style.textIndent = cs.textIndent;
+        overlay.style.textTransform = cs.textTransform;
+        overlay.style.whiteSpace = cs.whiteSpace;
+        overlay.style.wordBreak = cs.wordBreak;
+        overlay.style.overflowWrap = cs.overflowWrap;
+        overlay.style.direction = cs.direction;
+        overlay.style.textAlign = cs.textAlign;
+        overlay.style.padding = '0';
+        overlay.style.border = '0';
+        if (ta.offsetParent === ta.parentElement) {
+            overlay.style.left = ta.offsetLeft + 'px';
+            overlay.style.top = ta.offsetTop + 'px';
+            overlay.style.right = 'auto';
+            overlay.style.bottom = 'auto';
+            overlay.style.width = ta.offsetWidth + 'px';
+            overlay.style.height = ta.offsetHeight + 'px';
+        }
+    } catch (e) { /* ignore */ }
+}
+
 // 根据 formatRuns（颜色/字号）+ styleSpans（加粗/斜体/下划线/删除线）构建覆盖层 HTML
 function buildFormattedHTMLFromRuns(text, formatRuns, styleSpans) {
     const dialogFmt = state.textFormatting.dialog;
@@ -4609,6 +4641,8 @@ function updateFormattedOverlay() {
 
         overlay.innerHTML = buildFormattedHTMLFromRuns(text, effective, spansAll);
         overlay.style.display = 'block';
+        elements.dialogInput.classList.add('has-format-overlay');
+        syncDialogOverlayMetrics(overlay, elements.dialogInput);
 
         elements.dialogInput.style.color = 'transparent';
         // 优先使用“接下来的”颜色作为插入点的光标颜色（如果与全局颜色不同且针对插入点有生效的 run）
@@ -4624,6 +4658,7 @@ function updateFormattedOverlay() {
         overlay.scrollTop = elements.dialogInput.scrollTop;
     } else {
         overlay.style.display = 'none';
+        elements.dialogInput.classList.remove('has-format-overlay');
         elements.dialogInput.style.color = gc;
         elements.dialogInput.style.caretColor = '';
     }
@@ -4798,6 +4833,7 @@ function _exportUseOverlay(text, formatRuns) {
         overlay.style.textDecoration = buildTextDecoration(state.textFormatting.dialog);
         overlay.style.lineHeight = getComputedStyle(elements.dialogInput).lineHeight;
         overlay.style.fontFamily = getComputedStyle(elements.dialogInput).fontFamily;
+        syncDialogOverlayMetrics(overlay, elements.dialogInput);
         _exportOverlayActive = true;
     }
     overlay.innerHTML = buildFormattedHTMLFromRuns(text, formatRuns || [], getStyleSpansForOverlay());

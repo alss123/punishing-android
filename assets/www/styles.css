@@ -1794,3 +1794,22 @@ body:not(.ming-active) #preview-container.preview-mode-old #image-association-ol
     font-size: 16px;
     cursor: help;
 }
+
+/* 欢迎页声明 */
+.intro-disclaimer {
+    margin: 16px auto 0;
+    max-width: 820px;
+    padding: 10px 16px;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.9);
+    text-align: center;
+    background: rgba(0, 0, 0, 0.35);
+    border-radius: 8px;
+}
+
+/* 对话框覆盖层激活时，textarea 里被选中的文字不再重复绘制（避免与覆盖层叠字/错位） */
+.dialog-input.has-format-overlay::selection {
+    color: transparent;
+    background: rgba(255, 255, 255, .18);
+}
