@@ -407,6 +407,31 @@ function applyIncomingTextNextFormat(oldText, newText) {
     syncFormatRunsToStorage(runs);
 }
 
+// 全局颜色/字号变化时，同步那些与旧全局一致的 formatRun（否则文字停在旧样式，覆盖层与 textarea 排版不一致会错位）
+function followDialogGlobalFormat(oldColor, oldSize, newColor, newSize) {
+    if (!state.scenes || !state.scenes.length) return false;
+    let changed = false;
+    const fix = function (runs) {
+        if (!Array.isArray(runs)) return;
+        for (let i = 0; i < runs.length; i++) {
+            const r = runs[i];
+            if (!r) continue;
+            if (oldColor && newColor && r.color && colorsEqual(r.color, oldColor) && !colorsEqual(r.color, newColor)) {
+                r.color = newColor; changed = true;
+            }
+            if (oldSize && newSize && r.fontSize === oldSize && newSize !== oldSize) {
+                r.fontSize = newSize; changed = true;
+            }
+        }
+    };
+    state.scenes.forEach(function (sc) {
+        if (!sc) return;
+        if (Array.isArray(sc.dialogs)) sc.dialogs.forEach(function (d) { if (d) fix(d.formatRuns); });
+        fix(sc.pendingFormatRuns);
+    });
+    return changed;
+}
+
 function clampFormatRunsForText(runs, textLen) {
     // 允许 start === textLen：表示从当前文本末尾起（含空输入框时在 0）应用格式，否则无法在空框里保存「接下来的」样式
     return (runs || [])
@@ -1385,7 +1410,33 @@ function initFeatureSearch() {
 }
 
 // 导入 JSON 后刷新界面（不重置 setupEventListeners）
+// 加载旧草稿/工程时修复历史遗留的字号 run：如果「接下来的文本大小」与全局字号不一致，
+// 说明之前被旧版本写入过旧字号（会导致覆盖层字比输入框小、选区错位），统一归到全局字号。
+function normalizeStaleDialogRuns() {
+    const gs = state.textFormatting && state.textFormatting.dialog ? state.textFormatting.dialog.fontSize : 0;
+    const ns = state.selectionFormatSize;
+    if (!gs || !ns || ns === gs) return false;
+    let changed = false;
+    const fix = function (runs) {
+        if (!Array.isArray(runs)) return;
+        for (let i = 0; i < runs.length; i++) {
+            const r = runs[i];
+            if (r && r.fontSize === ns) { r.fontSize = gs; changed = true; }
+        }
+    };
+    if (Array.isArray(state.scenes)) {
+        state.scenes.forEach(function (sc) {
+            if (!sc) return;
+            if (Array.isArray(sc.dialogs)) sc.dialogs.forEach(function (d) { if (d) fix(d.formatRuns); });
+            fix(sc.pendingFormatRuns);
+        });
+    }
+    state.selectionFormatSize = gs;
+    return changed;
+}
+
 function refreshUIFromState() {
+    normalizeStaleDialogRuns();
     renderBackgroundList();
     renderCharacterList();
     updateCharacterListSelection();
@@ -1772,6 +1823,7 @@ const oldColor = state.textFormatting.dialog.color;
                 if (elements.selFormatColorValue) elements.selFormatColorValue.textContent = '-';
             }
             state.textFormatting.dialog.color = newColor;
+            followDialogGlobalFormat(oldColor, null, newColor, null);
             applyDialogFormatting();
         });
     }
@@ -1779,7 +1831,11 @@ const oldColor = state.textFormatting.dialog.color;
     if (elements.dialogSizeDecreaseCompact) {
         elements.dialogSizeDecreaseCompact.addEventListener('click', () => {
             if (state.textFormatting.dialog.fontSize > 12) {
+                const oldSize = state.textFormatting.dialog.fontSize;
                 state.textFormatting.dialog.fontSize -= 2;
+                const newSize = state.textFormatting.dialog.fontSize;
+                if (state.selectionFormatSize === oldSize) state.selectionFormatSize = newSize;
+                followDialogGlobalFormat(null, oldSize, null, newSize);
                 if (elements.dialogSizeValueCompact) {
                     elements.dialogSizeValueCompact.textContent = state.textFormatting.dialog.fontSize + 'px';
                 }
@@ -1791,7 +1847,11 @@ const oldColor = state.textFormatting.dialog.color;
     if (elements.dialogSizeIncreaseCompact) {
         elements.dialogSizeIncreaseCompact.addEventListener('click', () => {
             if (state.textFormatting.dialog.fontSize < 36) {
+                const oldSize = state.textFormatting.dialog.fontSize;
                 state.textFormatting.dialog.fontSize += 2;
+                const newSize = state.textFormatting.dialog.fontSize;
+                if (state.selectionFormatSize === oldSize) state.selectionFormatSize = newSize;
+                followDialogGlobalFormat(null, oldSize, null, newSize);
                 if (elements.dialogSizeValueCompact) {
                     elements.dialogSizeValueCompact.textContent = state.textFormatting.dialog.fontSize + 'px';
                 }

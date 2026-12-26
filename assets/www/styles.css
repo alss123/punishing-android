@@ -1809,7 +1809,7 @@ body:not(.ming-active) #preview-container.preview-mode-old #image-association-ol
 }
 
 /* 对话框覆盖层激活时，textarea 里被选中的文字不再重复绘制（避免与覆盖层叠字/错位） */
+/* 只隐藏选中文字的重绘，选区高亮底色仍用系统默认（保持可见） */
 .dialog-input.has-format-overlay::selection {
     color: transparent;
-    background: rgba(255, 255, 255, .18);
 }
